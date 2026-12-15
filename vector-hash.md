@@ -1,10 +1,8 @@
-
 ---
 layout: page
 title: "Vector-HaSH: Attractors, memory and the problem of capacity"
-permalink: /vector-hash/
+permalink: /vector-hash/index.html
 ---
-
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
 </script>
