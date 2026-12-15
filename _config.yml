@@ -3,9 +3,8 @@ title: Sneha's Physics Notes
 description: Notes and reproductions of research papers
 theme: minima
 
-# Keep individual research papers out of the top navigation.
-# They are listed on the homepage instead.
-header_pages: []
+header_pages:
+  - index.md
 
 kramdown:
   math_engine: null
