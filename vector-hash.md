@@ -12,9 +12,6 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 
 
 
-# Vector-HaSH: Attractors, memory and the problem of capacity
-
-*Reading notes on Chandra, Sharma, Chaudhuri and Fiete, "Episodic and associative memory from spatial scaffolds in the hippocampus" (Nature, 2025). [DOI: 10.1038/s41586-024-08392-y](https://doi.org/10.1038/s41586-024-08392-y).*
 
 ## Unit 1. The problem of memory: Attractors, stability and capacity
 
@@ -28,7 +25,7 @@ The central question is deceptively simple:
 
 Consider a network of neurons whose activity changes according to the interactions between them. Each neuron receives signals from other neurons, combines them, and updates its own state.
 
-In a Hopfield network, the connection strengths between neurons determine how the network evolves. These connections are represented by a weight matrix \(W\).
+In a Hopfield network, the connection strengths between neurons determine how the network evolves. These connections are represented by a weight matrix $W$.
 
 When a collection of patterns is learned, the weights are modified so that particular patterns become stable configurations of the network.
 
@@ -42,7 +39,7 @@ A memory is therefore not stored as a separate image or file. It is represented 
 
 ### 1.2 From neural activity to attractors
 
-Consider a network of \(N\) binary neurons. Let the state of neuron \(i\) be
+Consider a network of $N$ binary neurons. Let the state of neuron $i$ be
 
 $$
 s_i\in\{-1,+1\}.
@@ -69,7 +66,7 @@ $$
 s_i(t+1)=\operatorname{sgn}(h_i(t)).
 $$
 
-Here, \(\operatorname{sgn}\) is the sign function: a positive input produces \(+1\), while a negative input produces \(-1\).
+Here, $\operatorname{sgn}$ is the sign function: a positive input produces $+1$, while a negative input produces $-1$. At exactly zero input, the update convention must be specified separately.
 
 For the standard Hopfield model, neurons are updated asynchronously: one neuron is updated at a time, using the current states of the others.
 
@@ -148,7 +145,7 @@ The same weight matrix is responsible for establishing the attractor landscape a
 
 To see why this becomes problematic, consider the standard Hebbian learning rule.
 
-Suppose the network is trained on \(P\) patterns,
+Suppose the network is trained on $P$ patterns,
 
 $$
 \boldsymbol{\xi}^{1},
@@ -157,7 +154,7 @@ $$
 \boldsymbol{\xi}^{P},
 $$
 
-where each pattern contains \(N\) binary components.
+where each pattern contains $N$ binary components.
 
 A conventional Hebbian prescription for the weights is
 
@@ -169,9 +166,9 @@ W_{ij}=
 \qquad i\neq j,
 $$
 
-with \(W_{ii}=0\).
+with $W_{ii}=0$.
 
-Here, \(\xi_i^\mu\) denotes the state of neuron \(i\) in the \(\mu\)-th stored pattern.
+Here, $\xi_i^\mu$ denotes the state of neuron $i$ in the $\mu$-th stored pattern.
 
 The contribution of every learned pattern is added to the same connection matrix.
 
@@ -195,8 +192,8 @@ $$
 
 Here:
 
-- \(P_{\mathrm{c}}\) is the critical number of patterns that can be reliably stored.
-- \(N\) is the number of neurons.
+- $P_{\mathrm{c}}$ is the critical number of patterns that can be reliably stored.
+- $N$ is the number of neurons.
 
 This result applies under the usual large-network and retrieval assumptions; it is not a universal capacity formula for every attractor network.
 
@@ -281,7 +278,7 @@ There is one particularly interesting consequence of thinking about memory as an
 
 Suppose the network receives a corrupted activity pattern.
 
-How does it know that the pattern is wrong?
+**How does it know that the pattern is wrong?**
 
 Does it compare the incoming activity against a database of valid memories? Does it explicitly calculate an error and correct it?
 
