@@ -19,7 +19,7 @@ To see what Vector-HaSH is trying to fix, it helps to start with the Hopfield ne
 
 Take a network of neurons whose activity evolves through the interactions between them. Each neuron sums the signals it receives from the others and updates its own state accordingly.
 
-In a Hopfield network these interactions are set by a weight matrix $W$. Learning a collection of patterns means adjusting the weights so that those patterns become stable configurations of the network. Three things are worth keeping apart:
+In a Hopfield network these interactions are set by a weight matrix $$W$$. Learning a collection of patterns means adjusting the weights so that those patterns become stable configurations of the network. Three things are worth keeping apart:
 
 - The **weights** hold the learned information and set the dynamics.
 - The **activity pattern** is the configuration the network settles into.
@@ -29,13 +29,13 @@ So a memory is not kept as a separate image or file. It is a stable configuratio
 
 ### 1.2 From neural activity to attractors
 
-Consider $N$ binary neurons, with the state of neuron $i$ given by
+Consider $$N$$ binary neurons, with the state of neuron $$i$$ given by
 
 $$
 s_i\in\{-1,+1\}.
 $$
 
-The two values can be read as inactive and active. The input to neuron $i$ depends on the activity of the others:
+The two values can be read as inactive and active. The input to neuron $$i$$ depends on the activity of the others:
 
 $$
 h_i=\sum_{j=1}^{N}W_{ij}s_j-\theta_i,
@@ -43,10 +43,10 @@ $$
 
 where:
 
-- $W_{ij}$ is the connection strength from neuron $j$ to neuron $i$.
-- $s_j$ is the current state of neuron $j$.
-- $\theta_i$ is the activation threshold.
-- $h_i$ is the net input received by neuron $i$.
+- $$W_{ij}$$ is the connection strength from neuron $$j$$ to neuron $$i$$.
+- $$s_j$$ is the current state of neuron $$j$$.
+- $$\theta_i$$ is the activation threshold.
+- $$h_i$$ is the net input received by neuron $$i$$.
 
 The update rule is
 
@@ -58,7 +58,7 @@ s_i(t+1)=
 \end{cases}
 $$
 
-A positive net input makes the neuron active and a negative one makes it inactive. The case $h_i=0$ needs a separate convention. In the standard Hopfield model the updates are asynchronous: one neuron is updated at a time, using the current states of all the others.
+A positive net input makes the neuron active and a negative one makes it inactive. The case $$h_i=0$$ needs a separate convention. In the standard Hopfield model the updates are asynchronous: one neuron is updated at a time, using the current states of all the others.
 
 If the network has learned a pattern and is initialised with exactly that pattern, its activity can stay unchanged under further updates. This is a **fixed point** of the dynamics. The network can also return to the same configuration from a slightly corrupted version of the pattern, which is what makes the fixed point an **attractor**: a state (or, in more general dynamical systems, a set of states) that nearby trajectories flow towards. The set of initial states that end up at a given attractor is its **basin of attraction**.
 
@@ -89,9 +89,9 @@ E(\mathbf{s})=
 +\sum_i\theta_i s_i.
 $$
 
-Here $\mathbf{s}$ is the full activity pattern, $W_{ij}$ the interaction between neurons, and $\theta_i$ the threshold of neuron $i$.
+Here $$\mathbf{s}$$ is the full activity pattern, $$W_{ij}$$ the interaction between neurons, and $$\theta_i$$ the threshold of neuron $$i$$.
 
-Under asynchronous updates, flipping a neuron according to its activation rule never increases $E$. The network therefore slides towards local minima of the energy landscape, meaning configurations whose neighbours all have higher energy. These minima are the stable states. A small perturbation can push the network off a minimum, but if it stays inside the basin the dynamics bring it back.
+Under asynchronous updates, flipping a neuron according to its activation rule never increases $$E$$. The network therefore slides towards local minima of the energy landscape, meaning configurations whose neighbours all have higher energy. These minima are the stable states. A small perturbation can push the network off a minimum, but if it stays inside the basin the dynamics bring it back.
 
 The energy is a mathematical description of the dynamics. It does not mean the network is minimising thermodynamic energy the way a physical system at thermal equilibrium would. What matters is that stability and retrieval both follow from the interactions encoded in the weights.
 
@@ -99,7 +99,7 @@ The energy is a mathematical description of the dynamics. It does not mean the n
 
 The picture so far is tidy: learn a pattern, create an attractor, retrieve it from a noisy cue. The catch is that one weight matrix has to carry both the attractor landscape and every stored pattern.
 
-Take the standard Hebbian rule. Suppose the network is trained on $P$ patterns,
+Take the standard Hebbian rule. Suppose the network is trained on $$P$$ patterns,
 
 $$
 \boldsymbol{\xi}^{1},
@@ -108,7 +108,7 @@ $$
 \boldsymbol{\xi}^{P},
 $$
 
-each with $N$ binary components. The usual Hebbian weights are
+each with $$N$$ binary components. The usual Hebbian weights are
 
 $$
 W_{ij}=
@@ -118,12 +118,12 @@ W_{ij}=
 \qquad i\neq j,
 $$
 
-with $W_{ii}=0$. In this expression:
+with $$W_{ii}=0$$. In this expression:
 
-- $P$ is the number of stored patterns.
-- $N$ is the number of neurons.
-- $\xi_i^\mu$ is the state of neuron $i$ in the $\mu$-th stored pattern.
-- $\mu$ indexes the patterns.
+- $$P$$ is the number of stored patterns.
+- $$N$$ is the number of neurons.
+- $$\xi_i^\mu$$ is the state of neuron $$i$$ in the $$\mu$$-th stored pattern.
+- $$\mu$$ indexes the patterns.
 
 Every pattern adds its contribution to the same matrix. When the network is shown a stored pattern, its own term in the input stabilises that pattern, but the terms from all the other patterns are present too. This interference is called **crosstalk**, and it grows as more patterns are stored. Past some point the network can no longer retrieve all of them reliably.
 
@@ -135,7 +135,7 @@ $$
 P_{\mathrm{c}}\approx 0.138N.
 $$
 
-Here $P_{\mathrm{c}}$ is the critical number of reliably stored patterns and $N$ is the number of neurons. This holds under the usual large-$N$ and retrieval assumptions. It is not a general capacity formula for every attractor network.
+Here $$P_{\mathrm{c}}$$ is the critical number of reliably stored patterns and $$N$$ is the number of neurons. This holds under the usual large-$$N$$ and retrieval assumptions. It is not a general capacity formula for every attractor network.
 
 The notable part is the behaviour near the limit. Performance does not degrade gradually with each added pattern. Retrieval stays reliable up to the critical loading and then fails sharply once the network crosses it. This is the **memory cliff**.
 
@@ -184,7 +184,7 @@ What matters here is the periodicity. A grid-cell population doesn't assign an a
 
 ### 2.2 Multiple grid modules
 
-Grid cells are organised into modules. Cells within a module share a grid period, and different modules have different periods. Let $M$ be the number of modules. The $i$-th module can be in one of $K_i$ discrete states. These states are not arbitrary labels: they sit on a two-dimensional periodic state space, which the authors describe as a **torus**.
+Grid cells are organised into modules. Cells within a module share a grid period, and different modules have different periods. Let $$M$$ be the number of modules. The $$i$$-th module can be in one of $$K_i$$ discrete states. These states are not arbitrary labels: they sit on a two-dimensional periodic state space, which the authors describe as a **torus**.
 
 ### 2.3 Why a torus?
 
@@ -194,7 +194,7 @@ $$
 x\equiv x+L,
 $$
 
-where $L$ is the period. The endpoints are identified, so there is no boundary where the coordinate stops, and a circle is the natural geometry. Two independent periodic coordinates together give the topology of a two-dimensional torus, which here is the periodic space of possible phases for a grid module.
+where $$L$$ is the period. The endpoints are identified, so there is no boundary where the coordinate stops, and a circle is the natural geometry. Two independent periodic coordinates together give the topology of a two-dimensional torus, which here is the periodic space of possible phases for a grid module.
 
 The torus is bookkeeping for periodicity. It isn't the memory mechanism, and it doesn't mean the animal is moving around a doughnut. All that matters is that each module has a structured set of possible states.
 
@@ -206,13 +206,13 @@ $$
 K_{\mathrm{total}}=4\times5\times6=120.
 $$
 
-The counts multiply because any state of one module can coexist with any state of the others. For $M$ modules with $K_i$ states each,
+The counts multiply because any state of one module can coexist with any state of the others. For $$M$$ modules with $$K_i$$ states each,
 
 $$
 K_{\mathrm{total}}=\prod_{i=1}^{M}K_i.
 $$
 
-If the modules all have roughly the same number of states, $K_i\approx K$, this becomes
+If the modules all have roughly the same number of states, $$K_i\approx K$$, this becomes
 
 $$
 K_{\mathrm{total}}\approx K^M.
@@ -240,7 +240,7 @@ $$
 K^M=(10^2)^{10}=10^{20}.
 $$
 
-The authors estimate that this can yield roughly $10^{20}$ scaffold attractors using only about $10^3$ combined grid and hippocampal neurons. So the number of possible states is a separate quantity from the number of neurons needed to represent them.
+The authors estimate that this can yield roughly $$10^{20}$$ scaffold attractors using only about $$10^3$$ combined grid and hippocampal neurons. So the number of possible states is a separate quantity from the number of neurons needed to represent them.
 
 This only shows that the combinations exist mathematically. It doesn't yet show that they are stable, which is the harder question.
 
@@ -265,13 +265,13 @@ The resulting grid–hippocampal circuit is the fixed scaffold. The hippocampal 
 
 There is an apparent problem. The number of possible grid states is huge and the hippocampal population is much smaller, so how can the hippocampus distinguish and support all of them?
 
-The authors show there is a minimum hippocampal size, $N_h^*$, above which all the grid states can be stable fixed points of the scaffold. This minimum scales linearly with the number of grid modules,
+The authors show there is a minimum hippocampal size, $$N_h^*$$, above which all the grid states can be stable fixed points of the scaffold. This minimum scales linearly with the number of grid modules,
 
 $$
 N_h^*\propto M,
 $$
 
-and is nearly independent of the grid periodicity. The number of grid states grows exponentially in $M$ while the required hippocampal population grows only linearly, so exponentially many stable states do not need exponentially many neurons. This does not mean each state gets its own hippocampal neuron. The circuit uses the structured correspondence between grid states and hippocampal activity to support far more attractors than there are hippocampal neurons. It is one of the central mathematical results of the scaffold construction.
+and is nearly independent of the grid periodicity. The number of grid states grows exponentially in $$M$$ while the required hippocampal population grows only linearly, so exponentially many stable states do not need exponentially many neurons. This does not mean each state gets its own hippocampal neuron. The circuit uses the structured correspondence between grid states and hippocampal activity to support far more attractors than there are hippocampal neurons. It is one of the central mathematical results of the scaffold construction.
 
 ### 2.8 The network does not need an error detector
 
@@ -293,7 +293,7 @@ The authors also derive that their idealised scaffold has no spurious fixed poin
 
 ### 2.10 We do not need to visit every state
 
-Figure 2 contains another result. With about $K^M$ possible attractors, one might expect the system to have to experience each of them before it can stabilise them, which would defeat much of the purpose of the architecture. The authors instead show **strong generalization**: associatively learning a relatively small, contiguous sequence of grid states stabilises an exponentially larger collection of states.
+Figure 2 contains another result. With about $$K^M$$ possible attractors, one might expect the system to have to experience each of them before it can stabilise them, which would defeat much of the purpose of the architecture. The authors instead show **strong generalization**: associatively learning a relatively small, contiguous sequence of grid states stabilises an exponentially larger collection of states.
 
 The number of states that must be visited scales as
 
@@ -303,8 +303,8 @@ $$
 
 where:
 
-- $M$ is the number of grid modules.
-- $K_{\max}$ is the number of states in the largest module.
+- $$M$$ is the number of grid modules.
+- $$K_{\max}$$ is the number of states in the largest module.
 
 The total number of possible states scales as
 
@@ -319,7 +319,7 @@ The authors also test what happens when that structure is broken. Replacing the 
 ### 2.11 Takeaways
 
 1. **Grid modules provide structured state spaces.** Each module has multiple periodic states.
-2. **Combining modules gives exponential capacity.** The total number of combinations scales approximately as $K^M$.
+2. **Combining modules gives exponential capacity.** The total number of combinations scales approximately as $$K^M$$.
 3. **The hippocampus helps turn these combinations into attractors.** Fixed grid-to-hippocampus projections and learned return connections establish stable correspondences.
 4. **Attractor stability enables error correction.** The dynamics recover perturbed states without an explicit error detector.
 5. **Strong generalization avoids exhaustive learning.** A small, structured set of experiences can stabilise an enormous number of scaffold states.
