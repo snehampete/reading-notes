@@ -58,7 +58,7 @@ $$
 
 where:
 
-- \(W_{ij}\) is the connection strength from neuron \(j\) to neuron \(i\).
+- \\(W_{ij}\\) is the connection strength from neuron \(j\) to neuron \(i\).
 - \(s_j\) is the current state of neuron \(j\).
 - \(\theta_i\) is the activation threshold.
 - \(h_i\) is the net input received by neuron \(i\).
