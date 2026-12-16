@@ -172,7 +172,7 @@ Suppose the network receives a corrupted activity pattern. How does it know the 
 
 This will matter when we get to the fixed scaffold. The next question is how a structured circuit can generate an enormous number of stable, recoverable states in the first place, which leads to grid cells.
 
-## Unit 2. Building the scaffold: Grid cells, modules and an enormous address space
+## 2. Building the scaffold: Grid cells, modules and an enormous address space
 
 Unit 1 set up the architectural split: a fixed scaffold provides stable states, and plastic connections attach sensory content to them. The open question is where the scaffold gets its very large set of addresses. The answer starts with grid cells. Their representation has a mathematical structure that lets several small modules combine into an enormous state space, and this is the foundation of the Vector-HaSH scaffold.
 
