@@ -307,3 +307,329 @@ This distinction will become central when we examine the fixed scaffold.
 
 That takes us to grid cells.
 
+## 2. Building the scaffold: Grid cells, modules and an enormous address space
+
+Unit 1 introduced the architectural separation: a fixed scaffold provides stable states, while plastic connections attach sensory content to them.
+
+But where does this scaffold get its enormous collection of addresses?
+
+The answer begins with grid cells.
+
+The interesting part is not simply that the brain contains neurons involved in spatial navigation. It is that their representation has a mathematical structure that allows several relatively small modules to combine into an enormous state space.
+
+This is the foundation of the Vector-HaSH scaffold.
+
+### 2.1 Grid cells: A representation with structure
+
+Grid cells are neurons found in the entorhinal cortex. As an animal moves through an environment, an individual grid cell becomes active at multiple locations arranged in a repeating hexagonal pattern.
+
+Unlike a place cell, which tends to respond to a particular location, a grid cell has multiple firing fields distributed periodically across space.
+
+Different grid cells can have different spatial phases, orientations and grid scales.
+
+The important feature for this paper is the periodicity of their activity.
+
+A grid-cell population does not simply assign an arbitrary label to every location. Its activity changes according to a structured spatial representation.
+
+The authors exploit this structure to construct an internal scaffold.
+
+### 2.2 Multiple grid modules
+
+Grid cells are organised into multiple modules. Cells belonging to the same module share a common grid periodicity, while different modules have different spatial periods.
+
+Let the number of modules be $M$.
+
+The $i$-th module can occupy one of $K_i$ possible discrete states.
+
+An important detail: these states are not arbitrary labels. They are organised on a two-dimensional periodic state space, which the authors describe using a **torus**.
+
+### 2.3 Why a torus?
+
+The word sounds more complicated than the underlying idea.
+
+Consider a one-dimensional periodic coordinate. If we move through its entire range, we return to the starting point.
+
+Mathematically, we can write
+
+$$
+x\equiv x+L,
+$$
+
+where $L$ is the period.
+
+The endpoints are identified. There is no artificial boundary at which the coordinate suddenly stops.
+
+A circle is the natural geometric representation of this arrangement.
+
+Now consider two independent periodic coordinates. Their combined state space has the topology of a two-dimensional torus.
+
+For the grid-cell modules in the model, this gives a periodic two-dimensional space of possible phases.
+
+The torus is useful mathematical bookkeeping for periodicity. It is not the main memory mechanism, nor does it mean that the animal is physically moving around a doughnut.
+
+The important point is that each module has a structured collection of possible states.
+
+### 2.4 The combinatorial trick: Combining modules
+
+Now comes the interesting part.
+
+Suppose we have three independent modules:
+
+- Module 1 has 4 possible states.
+- Module 2 has 5 possible states.
+- Module 3 has 6 possible states.
+
+The complete grid representation is specified by choosing one state from each module.
+
+The total number of possible combinations is therefore
+
+$$
+K_{\mathrm{total}}=4\times5\times6=120.
+$$
+
+Why multiplication?
+
+Because every possible state of one module can coexist with every possible state of the other modules.
+
+For $M$ modules with different numbers of possible states,
+
+$$
+K_{\mathrm{total}}=\prod_{i=1}^{M}K_i.
+$$
+
+If the modules have approximately the same number of states, $K_i\approx K$, this becomes
+
+$$
+K_{\mathrm{total}}\approx K^M.
+$$
+
+This is an exponential increase in the number of possible combined states as the number of modules increases.
+
+Notice what happened.
+
+We did not need one enormous module containing an astronomical number of individually assigned states.
+
+We combined several smaller, structured state spaces.
+
+**The multiplication of possibilities is the source of the enormous address space.**
+
+### 2.5 A small network, an enormous number of addresses
+
+The paper gives a particularly striking example.
+
+Suppose there are
+
+$$
+M=10
+$$
+
+grid modules, each with
+
+$$
+K=10^2
+$$
+
+possible states.
+
+The total number of combined grid states is approximately
+
+$$
+K^M=(10^2)^{10}=10^{20}.
+$$
+
+That is an enormous number of possible addresses.
+
+The authors estimate that this configuration can generate approximately $10^{20}$ scaffold attractors using only around $10^3$ combined grid and hippocampal neurons.
+
+This is the important distinction:
+
+**The number of possible states is not the same as the number of neurons needed to represent them.**
+
+A relatively small number of modules can generate an enormous number of combinations.
+
+However, we have only established that these combinations exist mathematically.
+
+We have not yet established that they are stable.
+
+And that is a much more important question.
+
+### 2.6 Having an address is not enough: Making every address an attractor
+
+Recall the distinction from Unit 1.
+
+A possible state is not automatically a stable state.
+
+If we want the scaffold to perform error correction, its valid addresses must actually behave as attractors.
+
+Otherwise, a noisy state could simply wander into some other configuration instead of recovering the intended address.
+
+The authors construct a grid–hippocampal circuit to solve this problem.
+
+There are two populations:
+
+1. **Grid cells:** These provide the structured states generated by the multiple grid modules.
+2. **Hippocampal cells:** These receive projections from the grid population and provide a corresponding representation of the combined grid state.
+
+The connectivity is deliberately asymmetric in how it is established.
+
+**Grid → Hippocampus**
+
+The grid cells project to hippocampal cells through random, fixed weights.
+
+This is a high-rank random projection: different grid states are mapped into different hippocampal activity patterns.
+
+**Hippocampus → Grid**
+
+The return connections are established through Hebb-like associative learning.
+
+Their purpose is to reinforce the correspondence between a hippocampal state and the grid state that produced it.
+
+The resulting grid–hippocampal circuit is the fixed scaffold.
+
+The hippocampal representation is therefore not an independently assigned memory label. It is linked to the structured grid state through the connectivity of the circuit.
+
+### 2.7 The crucial condition: Enough hippocampal neurons
+
+There is a potential problem.
+
+We have an enormous number of possible grid states, but a much smaller hippocampal population.
+
+How can the hippocampus distinguish and support all these states?
+
+The authors show that there is a minimum hippocampal size, denoted by $N_h^*$, above which all the grid states can become stable fixed points of the scaffold.
+
+The striking result is that this minimum size scales linearly with the number of grid modules:
+
+$$
+N_h^*\propto M.
+$$
+
+It is also nearly independent of the grid periodicity.
+
+This is important because the number of possible grid states grows exponentially with $M$, while the required hippocampal population grows only linearly with $M$.
+
+The result is not that every possible state requires its own hippocampal neuron.
+
+The circuit uses the structured correspondence between grid states and hippocampal activity to support many more attractors than there are hippocampal neurons.
+
+**Exponential growth in the number of stable states does not require exponential growth in the number of neurons.**
+
+This is one of the central mathematical results of the scaffold construction.
+
+### 2.8 The network does not need an error detector
+
+Now return to the question from Unit 1:
+
+How does the network know that its current state is wrong?
+
+The scaffold does not explicitly compare its activity against a database of valid addresses.
+
+Instead, the grid–hippocampal dynamics themselves perform the correction.
+
+Consider the retrieval process:
+
+1. A valid grid state produces a corresponding hippocampal state.
+2. Noise perturbs the hippocampal activity.
+3. The perturbed hippocampal state drives activity back into the grid population.
+4. The grid dynamics and return connections reinforce the appropriate grid state.
+5. The corresponding hippocampal representation is recovered.
+
+The important thing is that the system does not need to recognise an error before correcting it.
+
+If the perturbed state lies within the basin of the correct attractor, the dynamics naturally bring it back.
+
+The authors demonstrate this using noise added to hippocampal states and measure the probability of recovering the original attractor.
+
+Their numerical results show robust correction even for substantial perturbations.
+
+There is an important qualification: error correction is not unlimited. If perturbations become sufficiently large, the probability of returning to the correct attractor decreases.
+
+### 2.9 Most possible neural states are not attractors
+
+This is an important distinction.
+
+We should not imagine that every arbitrary pattern of neural activity corresponds to a valid memory address.
+
+The scaffold has a particular collection of stable fixed points generated by its grid–hippocampal structure.
+
+Other activity configurations are not necessarily stable.
+
+This is why the distinction between a state space and an attractor landscape matters.
+
+The state space contains possible configurations.
+
+The attractors are the configurations that the dynamics actually stabilise.
+
+The authors go further: they derive that their idealised scaffold has no spurious fixed points or attractors. Its attractor basins are convex and essentially identical.
+
+In other words, the scaffold does not merely produce a huge number of stable states. It produces them with a particularly clean error-correcting structure.
+
+This is much stronger than simply claiming a large representational capacity.
+
+### 2.10 A surprising result: We do not need to visit every state
+
+There is another result in Figure 2 that deserves attention.
+
+If the scaffold has approximately $K^M$ possible attractors, one might expect that the system must experience all of them individually before it can stabilise them.
+
+That would defeat much of the purpose of the architecture.
+
+But the authors demonstrate **strong generalization**.
+
+They show that associatively learning a relatively small, contiguous sequence of grid states can stabilise an exponentially larger collection of states.
+
+The number of states that need to be visited scales as
+
+$$
+O(MK_{\max}),
+$$
+
+where:
+
+- $M$ is the number of grid modules.
+- $K_{\max}$ is the number of states in the largest module.
+
+Compare this with the total number of possible states:
+
+$$
+O(K^M).
+$$
+
+The difference is enormous.
+
+A relatively small amount of experience can establish the associations needed for the full scaffold to work.
+
+This is not ordinary memorisation of every possible state.
+
+The generalisation comes from the structured relationships between neighbouring grid states and the way the modules combine.
+
+The authors also test what happens when this structure is disrupted.
+
+Replacing the structured grid states with random patterns of matched sparsity causes a substantial loss of generalisation. Visiting states in random order also reduces the effect.
+
+So the geometry and organisation of the representation matter. Having the same number of arbitrary patterns is not enough.
+
+**The scaffold generalises because its states are structured, not because it has simply memorised a huge list of combinations.**
+
+### 2.11 What we should take away
+
+There are several separate ideas here, and it is worth keeping them distinct.
+
+1. **Grid modules provide structured state spaces.** Each module has multiple periodic states.
+2. **Combining modules produces exponential capacity.** The total number of combinations scales approximately as $K^M$.
+3. **The hippocampus helps turn these combinations into attractors.** Fixed grid-to-hippocampus projections and learned return connections establish stable correspondences.
+4. **Attractor stability enables error correction.** The dynamics recover perturbed states without an explicit error detector.
+5. **Strong generalization avoids exhaustive learning.** A small, structured set of experiences can stabilise an enormous number of scaffold states.
+
+One distinction is especially important:
+
+**The scaffold provides addresses, not the sensory memories stored at those addresses.**
+
+We now have a mechanism capable of generating an enormous collection of stable, recoverable internal states.
+
+But what happens when we actually attach information to them?
+
+That is the next problem: how do we associate an arbitrary sensory pattern with a scaffold address, and retrieve it later from a corrupted cue?
+
+That takes us to heteroassociation and content-addressable memory.
+
