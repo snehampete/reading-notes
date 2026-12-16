@@ -756,105 +756,118 @@ Vector-HaSH attaches sensory inputs to the sequence scaffold through the heteroa
 
 The scaffold recovers its internal grid-state trajectory with essentially perfect fidelity over very long sequences, but the sensory content attached to those states still has finite capacity. The internal sequence therefore stays accurate while sensory reconstruction gets less detailed as the total memorised content grows. This is the sequence counterpart of the memory continuum from Unit 4. The authors examine it in Figures 5i and 5j. The information recovered per sensory input bit falls with sequence length, while the information per synapse approaches a non-zero constant. As before, the abstract structure of the memory is kept even when its detail is not.
 
-## Unit 6. Questions and computational explorations
+## Unit 6. Navigation, spatial inference and sensory cues
 
-The sequence scaffold raises several questions worth testing independently. The aim is not to reproduce the paper's figures but to isolate what produces the capacity advantage.
+The previous units showed how Vector-HaSH builds a large set of stable hippocampal states and attaches sensory patterns to them. So far the scaffold has been treated as an internal address space, but the grid-cell representation underneath it also has a spatial reading: its states can stand for locations in an environment. That raises the question of how the network keeps track of where it is as it moves, especially when sensory information is temporarily unavailable. Two complementary sources of information are involved:
 
-### 6.1 Reproducing the dimensionality reduction
+1. **Path integration:** estimating displacement from self-motion or velocity signals.
+2. **Sensory landmarks:** using familiar external cues to identify or correct the current position.
 
-Build two sequence models.
+Vector-HaSH combines the two through its grid-cell, hippocampal and sensory circuitry.
 
-**Model A: Direct transition.** Train a network to predict the next high-dimensional state directly:
+### 6.1 From grid states to spatial navigation
 
-$$
-x(t)\rightarrow x(t+1)
-$$
-
-**Model B: Low-dimensional transition.** Train a network to predict a two-dimensional displacement:
+A grid module represents position through the phase of its periodic activity pattern, and the phase changes as the animal moves. In the model, velocity inputs drive transitions between grid-cell states, so the grid representation evolves with movement:
 
 $$
-x(t)\rightarrow v(t)
+\text{current grid state}
+\longrightarrow
+\text{velocity input}
+\longrightarrow
+\text{updated grid state}.
 $$
 
-and use it to generate the next state through a known transition rule. Compare sequence length before failure, transition prediction error, accumulated trajectory error and sensitivity to noise. The goal is to see whether the improvement comes from reducing the information needed at each transition.
+The network doesn't need to meet a new landmark at every step. It can carry its internal spatial representation forward using self-motion information, which is **path integration**. This is an accumulated estimate of displacement and not a direct observation of position. Starting from a known position and integrating the movement over time gives an estimate of the new position. The weakness is that a small error in the displacement estimate at each step can grow into a large error in the estimated position, and this is where landmarks come in.
 
-### 6.2 How does transition complexity affect recall?
+### 6.2 Landmarks as external reference points
 
-The paper varies the range of possible velocities (Fig. 5e). This can be pushed further. Keep the scaffold size fixed and vary the number of possible transitions from each state, for example 4, 8, 16 and 32, then measure the fraction of correctly recalled transitions. The question is at what point more possible successors cancel the advantage of low-dimensional transition coding.
+Consider an animal in a novel room. At a landmark or corner, the model initialises the phases of its grid modules at random, and velocity inputs then update those phases through path integration. During exploration the network learns associations between the grid-driven scaffold states and the sensory cues met at each location. These associations link two descriptions of the same environment:
 
-### 6.3 Does trajectory geometry matter?
+- An internal one, held in grid and hippocampal states.
+- An external one, held in sensory observations or landmarks.
 
-The paper shows a self-avoiding random Lévy flight and a hairpin sequence. To see whether trajectory structure affects recall, compare random walks, self-avoiding walks, periodic trajectories, repeated loops and trajectories with long-range jumps, and measure how much of each is reconstructed correctly. This would separate the effect of trajectory structure from the effect of transition dimensionality.
-
-### 6.4 A possible connection to signal processing
-
-This is an exploratory connection, not a claim made by the paper. A trajectory gives a discrete sequence of velocity vectors:
+The heteroassociative connections work in both directions. A sensory cue activates its associated hippocampal state, which is tied to a grid representation. Conversely, a grid-driven hippocampal state can activate the sensory pattern associated with that location. Schematically,
 
 $$
-v(t)=(v_x(t),v_y(t))
+\text{sensory landmark}
+\longrightarrow
+\text{hippocampal state}
+\longrightarrow
+\text{grid state}
 $$
 
-Each component can be analysed with the discrete Fourier transform:
+and
 
 $$
-V_x(k)=\sum_{t=0}^{T-1}
-v_x(t)e^{-i2\pi kt/T}
+\text{grid state}
+\longrightarrow
+\text{hippocampal state}
+\longrightarrow
+\text{sensory reconstruction}.
 $$
 
-$$
-V_y(k)=\sum_{t=0}^{T-1}
-v_y(t)e^{-i2\pi kt/T}
-$$
+So the network can use sensory information to infer an internal spatial state, or use an internal spatial state to predict the sensory information tied to that place. The grid representation is not just a map to be read from sensory input. It can also generate predictions about what should be encountered.
 
-Questions to look at:
+### 6.3 Correcting accumulated path-integration errors
 
-1. Do periodic trajectories produce identifiable spectral peaks?
-2. How does random transition noise affect the velocity spectrum?
-3. Can two trajectories with similar frequency content differ greatly in sequence-recall performance?
-4. Does trajectory reconstruction error correlate with spectral distortion?
+Now consider walking through a familiar room in the dark. Velocity inputs keep updating the grid phases, so the network can maintain an internal position estimate without visual landmarks. Path integration is imperfect, though, and noise in the velocity inputs makes the estimated phases drift. When a familiar landmark reappears, its sensory cue activates the associated hippocampal state through the learned sensory-to-hippocampal connections, which gives a reference for correcting the internal estimate. The paper describes this as a reset of path-integration error at landmarks. The cycle is:
 
-The last one is the most useful, because it tests whether frequency-domain similarity actually predicts successful reconstruction. That shouldn't be assumed.
+1. Velocity inputs update grid phases during movement.
+2. The grid representation drives the corresponding hippocampal state.
+3. Without sensory cues, the network keeps using its internal estimate.
+4. At a familiar landmark, the sensory association retrieves the corresponding hippocampal state.
+5. This corrects the spatial estimate and clears the accumulated error.
 
-### 6.5 What happens when the transition model is imperfect?
+The hippocampal representation is therefore not just downstream of the grid representation. It also influences grid-cell activity, which is why the model is a coupled circuit and not a one-way hierarchy.
 
-The architecture uses a learned hippocampus-to-velocity mapping. A useful test is to add controlled errors to the velocity output:
+### 6.4 Spatial inference in both directions
 
-$$
-\hat v(t)=v(t)+\epsilon(t)
-$$
+The model supports two complementary operations.
 
-where $$\epsilon(t)$$ is a controlled perturbation. Measure how the errors accumulate over long trajectories. This separates two possible sources of failure: incorrect velocity prediction, and failure of the grid scaffold to produce the expected next state.
+**Position inference from sensory cues.** When the network meets a familiar landmark, the sensory pattern activates its associated hippocampal state. Through the fixed scaffold that state corresponds to a particular grid representation, so the network can infer its internal spatial state from the observation.
 
-### 6.6 Questions to carry forward
+**Sensory prediction from an internal state.** When the network has a reliable grid representation but can't access the corresponding landmark, the grid-driven scaffold state activates its hippocampal representation, which reconstructs the sensory pattern associated with that location. Here the network predicts what it should observe at its estimated position.
 
-1. Why is a two-dimensional velocity enough to specify transitions between very high-dimensional grid states?
-2. How does the number of possible next states affect the information needed at each transition?
-3. Is the capacity advantage due to low dimensionality, structured geometry, or both?
-4. How robust is the sequence scaffold to errors in the learned velocity mapping?
-5. Can the same principle be extended to trajectories on manifolds with more than two dimensions?
+The same learned associations support both operations. Spatial memory therefore isn't limited to recalling a location after seeing a landmark, because the internal representation can also be used to anticipate sensory information.
 
-The fifth is a possible mathematical extension. The paper does not establish it.
+### 6.5 Learning a map from sparse exploration
 
-## Unit 7. Takeaway
+The paper shows that after exploring only part of an environment, Vector-HaSH can predict what it will observe along an entirely new route. The network learns scaffold–landmark associations along an initial trajectory and is then tested on a different path through the same room. It predicts the expected sensory observations along the new path even though it never experienced that trajectory during learning. The authors call this **zero-shot spatial inference**.
 
-A high-dimensional sequence doesn't necessarily need high-dimensional information at every transition. If the state space has structured geometry, the next state can be generated from a much smaller description of how to move through that space. The conceptual shift is from
+It works because the grid state changes systematically with velocity input, and velocity integration is path-invariant. A new route doesn't require learning a new chain of transitions between sensory observations. Movement updates the grid state, and the resulting scaffold state reconstructs the sensory information associated with that location. This splits the problem in two:
 
-$$
-\text{Current state}
-\rightarrow
-\text{Next high-dimensional state}
-$$
+- Learning which sensory information belongs to a location.
+- Computing which location is reached after a given movement.
 
-to
+The structured dynamics of the grid scaffold handle the second part, so the network generalises beyond the exact paths it explored. The predictions aren't perfect, however. In the paper's example the model had already stored hundreds of other landmark associations, more than $$N_h$$, so it was operating in the memory continuum and the predicted landmarks are degraded versions of the originals.
 
-$$
-\text{Current state}
-\rightarrow
-\text{Low-dimensional transition}
-\rightarrow
-\text{Next state}
-$$
+### 6.6 Place-cell-like spatial tuning
 
-This ties the spatial-navigation role of grid cells to the temporal organisation of episodic memory. The central idea is to learn the transition and not the entire next state.
+The paper also looks at the spatial activity of the hippocampal and grid populations. The model's hippocampal cells show localised tuning, including the single-bump activity typical of place cells. A place cell is a hippocampal neuron that tends to fire when the animal is in a particular region of an environment. In Vector-HaSH, hippocampal activity is tied to the grid-driven scaffold states, so as the grid representation changes with position the hippocampal population shows spatially structured activity. This links the periodic code of grid cells to the localised responses of hippocampal cells.
 
----
+The relationship is not just that grid cells supply coordinates and place cells read them out. The paper also demonstrates an influence in the reverse direction. The authors probe the interaction by inactivating parts of the circuit, with these results:
+
+- With noisy velocity inputs, hippocampal inactivation can disrupt grid-cell spatial tuning.
+- The relative phase relationships between co-modular grid cells can nevertheless be preserved.
+- With sufficient sensory input, hippocampal tuning can stay stable even after the grid network is inactivated.
+
+The circuit can therefore estimate position from velocity information, sensory cues, or both. Spatial estimation is supported by the interaction of internal dynamics and external reference cues.
+
+### 6.7 The same scaffold is not restricted to physical space
+
+The scaffold is built from structured internal states. These can be read spatially when they are associated with locations in an environment, but the representation doesn't inherently require physical space. The paper also uses the scaffold for episodic sequences (Unit 5), where transitions between states stand for progression through an ordered sequence and not for movement through a room. In that setting the low-dimensional scaffold acts as an internal coordinate system for the sequence.
+
+This separates the structure of the representation from the meaning given to its states. A grid-driven state can index a physical location when it is associated with spatial sensory cues, and a scaffold state can just as well index an element of a non-spatial sequence when it is associated with episodic content. The scaffold supplies structured states and transitions, and the associations determine what they represent. This is one reason the authors argue that spatial representations may be useful even for memories that don't involve physical navigation.
+
+### 6.8 What this establishes
+
+The spatial results extend the scaffold's role beyond generating stable addresses. The grid system gives an internal representation that evolves with self-motion. Learned sensory associations connect it to landmarks and environmental observations. The hippocampal circuit lets the network infer position from sensory cues and reconstruct expected sensory information from an internal spatial state. Together this supports:
+
+- Path integration between landmarks.
+- Correction of accumulated spatial error when familiar cues return.
+- Inference of internal spatial states from sensory observations.
+- Prediction of sensory observations from internal states.
+- Spatial inference along novel routes after sparse exploration.
+- Localised hippocampal spatial tuning.
+
+The architectural point is that the network doesn't have to choose between an internally generated position estimate and an externally observed one. The grid scaffold provides continuity between observations, and sensory landmarks provide reference points that constrain and correct the internal estimate. The architecture that separates stable addresses from sensory content also lets internally generated spatial states and external sensory information constrain each other.
