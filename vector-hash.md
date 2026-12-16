@@ -11,8 +11,6 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 *Reading notes on Chandra, Sharma, Chaudhuri and Fiete, "Episodic and associative memory from spatial scaffolds in the hippocampus" (Nature, 2025). [DOI: 10.1038/s41586-024-08392-y](https://doi.org/10.1038/s41586-024-08392-y).*
 
 
-
-
 ## Unit 1. The problem of memory: Attractors, stability and capacity
 
 Before looking at the architecture of Vector-HaSH, it helps to understand the problem it is trying to solve. A useful starting point is the Hopfield network, a classical model of associative memory.
@@ -63,10 +61,14 @@ where:
 The neuron updates its state according to
 
 $$
-s_i(t+1)=\operatorname{sgn}(h_i(t)).
+s_i(t+1)=
+\begin{cases}
++1, & h_i(t)>0,\\
+-1, & h_i(t)<0.
+\end{cases}
 $$
 
-Here, $\operatorname{sgn}$ is the sign function: a positive input produces $+1$, while a negative input produces $-1$. At exactly zero input, the update convention must be specified separately.
+In other words, a positive net input makes the neuron active, while a negative net input makes it inactive. At exactly zero input, the update convention must be specified separately.
 
 For the standard Hopfield model, neurons are updated asynchronously: one neuron is updated at a time, using the current states of the others.
 
@@ -119,6 +121,12 @@ E(\mathbf{s})=
 +\sum_i\theta_i s_i.
 $$
 
+Here:
+
+- $\mathbf{s}$ represents the complete activity pattern of the network.
+- $W_{ij}$ represents the interaction between neurons.
+- $\theta_i$ represents the threshold of neuron $i$.
+
 The energy is a mathematical quantity associated with the current configuration of the network.
 
 Under asynchronous updates, changing the state of a neuron according to its activation rule cannot increase this energy. Consequently, the network moves towards configurations corresponding to local minima of the energy landscape.
@@ -168,7 +176,12 @@ $$
 
 with $W_{ii}=0$.
 
-Here, $\xi_i^\mu$ denotes the state of neuron $i$ in the $\mu$-th stored pattern.
+Here:
+
+- $P$ is the number of stored patterns.
+- $N$ is the number of neurons.
+- $\xi_i^\mu$ denotes the state of neuron $i$ in the $\mu$-th stored pattern.
+- $\mu$ indexes the different patterns.
 
 The contribution of every learned pattern is added to the same connection matrix.
 
