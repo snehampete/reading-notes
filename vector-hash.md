@@ -10,153 +10,286 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 
 *Reading notes on Chandra, Sharma, Chaudhuri and Fiete, "Episodic and associative memory from spatial scaffolds in the hippocampus" (Nature, 2025). [DOI: 10.1038/s41586-024-08392-y](https://doi.org/10.1038/s41586-024-08392-y).*
 
-## 1. What does it mean for a network to remember?
 
-A useful starting point is the Hopfield network, a classical model of associative memory.
+## 1. The problem of memory: Attractors, stability and capacity
 
-A Hopfield network does not store a memory as an explicit object or file. Instead, information is encoded in its connection weights. These weights determine the dynamics of the network and, consequently, which activity patterns are stable.
+Before looking at the architecture of Vector-HaSH, it helps to understand the problem it is trying to solve. A useful starting point is the Hopfield network, a classical model of associative memory.
 
-This gives a different interpretation of memory:
+The central question is deceptively simple:
 
-**A memory is a stable configuration of a dynamical system, rather than an independently stored object.**
+**Where is a memory stored, and what does it mean for a network to retrieve it?**
 
-### 1.1 Attractors as stored memories
+### 1.1 A memory is not a file
 
-Consider a network of \(N\) binary neurons, with states \(s_i\in\{-1,+1\}\). Its asynchronous update rule is
+Consider a network of neurons whose activity changes according to the interactions between them. Each neuron receives signals from other neurons, combines them, and updates its own state.
 
-$$
-s_i(t+1)=
-\operatorname{sgn}
-\left[
-\sum_j W_{ij}s_j(t)-\theta_i
-\right].
-$$
+In a Hopfield network, the connection strengths between neurons determine how the network evolves. These connections are represented by a weight matrix \(W\).
 
-Here, \(W_{ij}\) denotes the connection strength between neurons, and \(\theta_i\) is the activation threshold.
+When a collection of patterns is learned, the weights are modified so that particular patterns become stable configurations of the network.
 
-For symmetric weights and zero diagonal elements, the dynamics can be described using the energy function
+This is an important distinction:
 
-$$
+- The **weights** encode the learned information and determine the network's dynamics.
+- The **activity pattern** is the configuration the network can settle into.
+- The **dynamics** determine how the network moves between configurations.
+
+A memory is therefore not stored as a separate image or file. It is represented by a stable configuration made possible by the learned connections.
+
+### 1.2 From neural activity to attractors
+
+Consider a network of \(N\) binary neurons. Let the state of neuron \(i\) be
+
+\[
+s_i\in\{-1,+1\}.
+\]
+
+The neuron can occupy one of two states, which we can interpret as inactive and active.
+
+Its input is determined by the activity of the other neurons:
+
+\[
+h_i=\sum_{j=1}^{N}W_{ij}s_j-\theta_i,
+\]
+
+where:
+
+- \(W_{ij}\) is the connection strength from neuron \(j\) to neuron \(i\).
+- \(s_j\) is the current state of neuron \(j\).
+- \(\theta_i\) is the activation threshold.
+- \(h_i\) is the net input received by neuron \(i\).
+
+The neuron updates its state according to
+
+\[
+s_i(t+1)=\operatorname{sgn}(h_i(t)).
+\]
+
+For the standard Hopfield model, neurons are updated asynchronously: one neuron is updated at a time, using the current states of the others.
+
+Now imagine that the network has learned a particular pattern. If we initialise the network with exactly that pattern, the activity may remain unchanged under subsequent updates.
+
+Such a configuration is a **fixed point** of the dynamics.
+
+More interestingly, the network may also recover the same configuration when it starts from a slightly corrupted version of the pattern.
+
+This brings us to the concept of an **attractor**.
+
+An attractor is a state, or in more general dynamical systems a set of states, towards which nearby trajectories evolve.
+
+For a Hopfield network, a stable stored pattern acts as an attractor.
+
+The collection of initial states that eventually converge to a particular attractor is called its **basin of attraction**.
+
+Think of a landscape containing several valleys. Each valley has a bottom, and the surrounding region determines which bottom a moving object eventually reaches.
+
+The bottom is the attractor. The surrounding valley is its basin of attraction.
+
+A noisy or incomplete memory cue can therefore be sufficient for retrieval, provided it begins within the basin of the correct attractor.
+
+**The network does not need to reconstruct the entire pattern from scratch. Its own dynamics guide it towards a previously learned stable configuration.**
+
+This is the first important conceptual shift: memory retrieval is a dynamical process.
+
+### 1.3 Why does the network settle into stable states?
+
+The attractor interpretation becomes more concrete when we introduce an energy function.
+
+For a standard Hopfield network with symmetric weights,
+
+\[
+W_{ij}=W_{ji},
+\]
+
+and no self-connections,
+
+\[
+W_{ii}=0,
+\]
+
+we can define the energy of a network configuration as
+
+\[
 E(\mathbf{s})=
 -\frac{1}{2}
-\sum_{i\neq j}W_{ij}s_is_j
+\sum_{i,j}W_{ij}s_is_j
 +\sum_i\theta_i s_i.
-$$
+\]
 
-Under asynchronous updates, this energy does not increase.
+The energy is a mathematical quantity associated with the current configuration of the network.
 
-The network therefore tends towards stable configurations corresponding to local minima of its energy landscape.
+Under asynchronous updates, changing the state of a neuron according to its activation rule cannot increase this energy. Consequently, the network moves towards configurations corresponding to local minima of the energy landscape.
 
-These stable configurations are called **attractors**.
+A local minimum is a configuration whose nearby alternatives have higher energy.
 
-A stored pattern corresponds to an attractor. If the network is presented with a sufficiently similar but corrupted version of that pattern, its dynamics can drive it back towards the stored configuration.
+These minima provide the stable states of the network.
 
-The familiar valley analogy is useful here: an attractor is the bottom of a valley, and the surrounding basin of attraction consists of states that eventually converge towards it.
+A small perturbation may move the network away from a minimum, but if the resulting configuration remains inside its basin of attraction, the dynamics can bring it back.
 
-Memory retrieval is therefore a dynamical process.
+A useful distinction: this energy function is a mathematical description of the network's dynamics. It does not mean that the network is literally minimising thermodynamic energy in the same sense as a physical system in thermal equilibrium.
 
-### 1.2 The memory cliff
+The important result is that stability and retrieval emerge from the interactions encoded in the weights.
 
-The same connection weights that establish the attractor landscape also encode the patterns that the network must remember.
+### 1.4 The problem: What happens when we store too many memories?
 
-This creates a capacity problem.
+So far, the architecture sounds rather elegant.
 
-As more patterns are stored, their contributions to the connection matrix interfere with one another. Eventually, the network can no longer reliably maintain and retrieve all the intended attractors.
+Learn a pattern, establish a stable attractor, and retrieve it using an incomplete or noisy cue.
 
-For the standard Hopfield model with randomly distributed patterns, the critical storage capacity scales approximately as
+But there is a limitation.
 
-$$
-P_{\mathrm{c}}\approx 0.138N,
-$$
+The same weight matrix is responsible for establishing the attractor landscape and encoding all the patterns that the network must remember.
 
-where \(P_{\mathrm{c}}\) is the number of patterns and \(N\) is the number of neurons, under the usual large-network assumptions.
+To see why this becomes problematic, consider the standard Hebbian learning rule.
 
-Beyond the critical loading, retrieval quality deteriorates sharply.
+Suppose the network is trained on \(P\) patterns,
 
-This is the **memory cliff**: rather than simply becoming a little less accurate with every additional memory, the network can undergo a relatively abrupt loss of reliable recall.
+\[
+\boldsymbol{\xi}^{1},
+\boldsymbol{\xi}^{2},
+\ldots,
+\boldsymbol{\xi}^{P},
+\]
 
-The underlying difficulty is that the same plastic connectivity must simultaneously:
+where each pattern contains \(N\) binary components.
 
-- Construct the attractor landscape.
-- Encode the stored patterns.
-- Preserve the ability to retrieve them despite perturbations.
+A conventional Hebbian prescription for the weights is
 
-These requirements become increasingly difficult to satisfy as the number of stored patterns grows.
+\[
+W_{ij}=
+\frac{1}{N}
+\sum_{\mu=1}^{P}
+\xi_i^\mu\xi_j^\mu,
+\qquad i\neq j,
+\]
 
-## 2. The architectural idea behind Vector-HaSH
+with \(W_{ii}=0\).
 
-Vector-HaSH approaches this problem by separating the generation of stable internal states from the storage of sensory content.
+Here, \(\xi_i^\mu\) denotes the state of neuron \(i\) in the \(\mu\)-th stored pattern.
 
-Instead of asking one set of plastic connections to perform both tasks, the architecture contains two conceptually distinct components.
+The contribution of every learned pattern is added to the same connection matrix.
 
-### 2.1 The fixed scaffold
+This is where interference enters.
 
-A structured grid-cell–hippocampal circuit generates a collection of stable internal states.
+When the network is presented with one of its stored patterns, the corresponding contribution to the input helps stabilise that pattern. However, the contributions from all the other stored patterns are also present.
 
-The connectivity responsible for this scaffold is fixed rather than continually modified as new sensory memories are acquired.
+These unwanted contributions act as interference, often called **crosstalk**.
 
-Its role is to provide a stable representational structure.
+As the number of stored patterns increases, this interference becomes more significant.
 
-### 2.2 Plastic heteroassociation
+Eventually, the network can no longer reliably distinguish and retrieve all the patterns it was trained on.
 
-A separate set of connections associates sensory representations with hippocampal states.
+### 1.5 The memory cliff
 
-These connections are plastic: their strengths change through learning.
+For the standard Hopfield model with random, uncorrelated binary patterns, the critical storage capacity scales approximately as
 
-A sensory pattern can therefore be associated with a particular scaffold state and subsequently retrieved through that association.
+\[
+P_{\mathrm{c}}\approx 0.138N.
+\]
 
-The distinction is:
+Here:
 
-| Component | Function | Connectivity |
+- \(P_{\mathrm{c}}\) is the critical number of patterns that can be reliably stored.
+- \(N\) is the number of neurons.
+
+This result applies under the usual large-network and retrieval assumptions; it is not a universal capacity formula for every attractor network.
+
+The important observation is what happens near the capacity limit.
+
+The network does not necessarily become slightly worse with every additional pattern. As the loading approaches and crosses its critical regime, reliable retrieval can deteriorate sharply.
+
+This is the **memory cliff**.
+
+A useful way to visualise it:
+
+\[
+\text{Reliable}
+\rightarrow
+\text{Reliable}
+\rightarrow
+\text{Reliable}
+\rightarrow
+\text{Retrieval failure}.
+\]
+
+The problem is not simply that the network has run out of physical space to store information.
+
+It is that the same connections are being asked to perform several interdependent tasks:
+
+1. Encode the stored patterns.
+2. Establish stable attractors corresponding to those patterns.
+3. Preserve the dynamics that allow corrupted cues to recover the correct memories.
+
+As more patterns are added, the requirements begin to interfere with one another.
+
+**The fundamental difficulty is that storing more information also changes the very structure responsible for retrieving it.**
+
+---
+
+### 1.6 The architectural question: Can these two jobs be separated?
+
+This is the motivation behind Vector-HaSH.
+
+What if the network did not need to construct its error-correcting structure every time it learned a new memory?
+
+Instead of using the same plastic connections to establish stable states and store sensory information, Vector-HaSH separates these responsibilities.
+
+It introduces two conceptually distinct components.
+
+**1. The fixed spatial scaffold**
+
+A grid-cell–hippocampal circuit generates a structured collection of stable internal states.
+
+Its connectivity is fixed rather than continually modified as new sensory memories are acquired.
+
+The scaffold provides the stable states onto which memories can be associated.
+
+**2. Plastic sensory associations**
+
+A separate set of connections associates sensory representations with these hippocampal states.
+
+These connections change through learning, allowing new sensory information to be associated with existing scaffold states.
+
+The distinction can be summarised as follows:
+
+| Component | Responsibility | Connectivity |
 |---|---|---|
-| Spatial scaffold | Generates stable internal states | Fixed |
-| Sensory association | Stores relationships between content and scaffold states | Plastic |
+| Spatial scaffold | Generates and maintains stable internal states | Fixed |
+| Sensory associations | Associates sensory content with scaffold states | Plastic |
 
-This is the central architectural separation in Vector-HaSH.
+Here, *plastic* simply means that the connection strengths can change through learning. It does not imply that neurons must physically rearrange themselves whenever a new memory is acquired.
 
-The scaffold supplies the stable addresses; the plastic connections attach content to those addresses.
+The central idea is that the system no longer needs the same plastic connections to both maintain its attractor landscape and encode every new sensory memory.
 
-**An address is not the memory content itself.**
+The scaffold supplies the addresses; the plastic connections attach content to those addresses.
 
-A useful analogy is a filing system. A folder provides a location at which information can be organised, but the folder and the document inside it are not the same thing.
+**An address is not the memory itself.**
 
-## 3. Why this separation matters
+This distinction will become increasingly important throughout the paper.
 
-The fixed scaffold and plastic associations have different responsibilities.
+The separation does not imply unlimited storage. The sensory associations still have finite capacity, and their retrieval quality can deteriorate as more memories are learned.
 
-The scaffold does not need to reconstruct its attractor landscape every time another sensory pattern is learned. Conversely, the sensory association weights do not need to independently generate the error-correcting dynamics of the scaffold.
+What changes is that this degradation need not destroy the underlying structure of the scaffold.
 
-This changes where interference occurs.
+### 1.7 A question to carry forward
 
-In a conventional Hopfield network, accumulating memories modify the same weights that establish the attractor landscape.
+There is one particularly interesting consequence of thinking about memory as an attractor.
 
-In Vector-HaSH, the scaffold is maintained independently of the accumulating sensory associations.
+Suppose the network receives a corrupted activity pattern.
 
-The intended consequence is that increasing the number of stored sensory patterns need not destroy the underlying attractor structure.
+How does it know that the pattern is wrong?
 
-This does not imply unlimited or perfect memory. The sensory associations have their own finite capacity, and retrieval quality can deteriorate as more content is stored.
+Does it compare the incoming activity against a database of valid memories? Does it explicitly calculate an error and correct it?
 
-The important distinction is between degradation of the stored content and degradation of the mechanism used to recover its scaffold address.
+No.
 
-## 4. A question about error correction
+An attractor network does not need an explicit error detector. If the incoming state lies within the basin of a stable attractor, the network dynamics naturally drive it towards that attractor.
 
-There is a cool point here.
+The network does not have to recognise that it has made a mistake. Its dynamics determine where it settles.
 
-How does the scaffold know that an incoming neural activity pattern is incorrect?
+This distinction will become central when we examine the fixed scaffold.
 
-There is no need to assume an explicit error detector that compares the current state against a list of valid memories.
+**The next question is no longer simply how many states a network can represent. It is how a structured circuit can generate an enormous collection of stable, recoverable states in the first place.**
 
-In an attractor network, error correction can emerge from the dynamics themselves.
-
-If a perturbed state lies within the basin of attraction of a stable configuration, the network evolves towards that configuration. States outside the basins may converge elsewhere or exhibit different dynamics.
-
-The network does not need to recognise an error as an error. Its dynamics determine where the state goes.
-
-This raises the next mathematical question:
-
-**What makes a particular state an attractor, and how can a fixed scaffold generate a very large collection of stable states?**
-
-That question leads to the grid-cell modules, their periodic structure and the construction of the hippocampal attractor landscape.
-
+That takes us to grid cells.
 
 
