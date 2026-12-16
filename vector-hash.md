@@ -11,6 +11,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 *Reading notes on Chandra, Sharma, Chaudhuri and Fiete, "Episodic and associative memory from spatial scaffolds in the hippocampus" (Nature, 2025). [DOI: 10.1038/s41586-024-08392-y](https://doi.org/10.1038/s41586-024-08392-y).*
 
 
+
 # Vector-HaSH: Attractors, memory and the problem of capacity
 
 *Reading notes on Chandra, Sharma, Chaudhuri and Fiete, "Episodic and associative memory from spatial scaffolds in the hippocampus" (Nature, 2025). [DOI: 10.1038/s41586-024-08392-y](https://doi.org/10.1038/s41586-024-08392-y).*
@@ -27,7 +28,7 @@ The central question is deceptively simple:
 
 Consider a network of neurons whose activity changes according to the interactions between them. Each neuron receives signals from other neurons, combines them, and updates its own state.
 
-In a Hopfield network, the connection strengths between neurons determine how the network evolves. These connections are represented by a weight matrix $W$.
+In a Hopfield network, the connection strengths between neurons determine how the network evolves. These connections are represented by a weight matrix \(W\).
 
 When a collection of patterns is learned, the weights are modified so that particular patterns become stable configurations of the network.
 
@@ -41,7 +42,7 @@ A memory is therefore not stored as a separate image or file. It is represented 
 
 ### 1.2 From neural activity to attractors
 
-Consider a network of $N$ binary neurons. Let the state of neuron $i$ be
+Consider a network of \(N\) binary neurons. Let the state of neuron \(i\) be
 
 $$
 s_i\in\{-1,+1\}.
@@ -57,16 +58,18 @@ $$
 
 where:
 
-- $W_{ij}$ is the connection strength from neuron $j$ to neuron $i$.
-- $s_j$ is the current state of neuron $j$.
-- $\theta_i$ is the activation threshold.
-- $h_i$ is the net input received by neuron $i$.
+- \(W_{ij}\) is the connection strength from neuron \(j\) to neuron \(i\).
+- \(s_j\) is the current state of neuron \(j\).
+- \(\theta_i\) is the activation threshold.
+- \(h_i\) is the net input received by neuron \(i\).
 
 The neuron updates its state according to
 
 $$
 s_i(t+1)=\operatorname{sgn}(h_i(t)).
 $$
+
+Here, \(\operatorname{sgn}\) is the sign function: a positive input produces \(+1\), while a negative input produces \(-1\).
 
 For the standard Hopfield model, neurons are updated asynchronously: one neuron is updated at a time, using the current states of the others.
 
@@ -145,7 +148,7 @@ The same weight matrix is responsible for establishing the attractor landscape a
 
 To see why this becomes problematic, consider the standard Hebbian learning rule.
 
-Suppose the network is trained on $P$ patterns,
+Suppose the network is trained on \(P\) patterns,
 
 $$
 \boldsymbol{\xi}^{1},
@@ -154,7 +157,7 @@ $$
 \boldsymbol{\xi}^{P},
 $$
 
-where each pattern contains $N$ binary components.
+where each pattern contains \(N\) binary components.
 
 A conventional Hebbian prescription for the weights is
 
@@ -166,9 +169,9 @@ W_{ij}=
 \qquad i\neq j,
 $$
 
-with $W_{ii}=0$.
+with \(W_{ii}=0\).
 
-Here, $\xi_i^\mu$ denotes the state of neuron $i$ in the $\mu$-th stored pattern.
+Here, \(\xi_i^\mu\) denotes the state of neuron \(i\) in the \(\mu\)-th stored pattern.
 
 The contribution of every learned pattern is added to the same connection matrix.
 
@@ -192,8 +195,8 @@ $$
 
 Here:
 
-- $P_{\mathrm{c}}$ is the critical number of patterns that can be reliably stored.
-- $N$ is the number of neurons.
+- \(P_{\mathrm{c}}\) is the critical number of patterns that can be reliably stored.
+- \(N\) is the number of neurons.
 
 This result applies under the usual large-network and retrieval assumptions; it is not a universal capacity formula for every attractor network.
 
@@ -239,7 +242,7 @@ It introduces two conceptually distinct components.
 
 **1. The fixed spatial scaffold**
 
-A grid-cell–hippocampal circuit generates a structured collection of stable internal states.
+A structured grid-cell–hippocampal circuit generates a collection of stable internal states.
 
 Its connectivity is fixed rather than continually modified as new sensory memories are acquired.
 
@@ -247,7 +250,7 @@ The scaffold provides the stable states onto which memories can be associated.
 
 **2. Plastic sensory associations**
 
-A separate set of connections associates sensory representations with these hippocampal states.
+A separate set of connections associates sensory representations with hippocampal states.
 
 These connections change through learning, allowing new sensory information to be associated with existing scaffold states.
 
@@ -293,6 +296,4 @@ This distinction will become central when we examine the fixed scaffold.
 **The next question is no longer simply how many states a network can represent. It is how a structured circuit can generate an enormous collection of stable, recoverable states in the first place.**
 
 That takes us to grid cells.
-
-
 
