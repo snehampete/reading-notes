@@ -325,3 +325,220 @@ The authors also test what happens when that structure is broken. Replacing the 
 5. **Strong generalization avoids exhaustive learning.** A small, structured set of experiences can stabilise an enormous number of scaffold states.
 
 The scaffold provides addresses, not the sensory memories stored at them. We now have a way to generate a huge set of stable, recoverable internal states. What remains is how an arbitrary sensory pattern gets associated with a scaffold address and retrieved later from a corrupted cue, which is the subject of heteroassociation and content-addressable memory.
+
+## Unit 3. Heteroassociation: Separating the address from the content
+
+Unit 2 showed how the grid–hippocampal scaffold generates a huge set of stable, recoverable states. What it doesn't give us is any content. The scaffold supplies an address, but nothing about it says which sensory information belongs there. The remaining problem is how to attach an arbitrary input to one of these addresses and retrieve it later from a corrupted version of that input. This is **heteroassociation**.
+
+### 3.1 Autoassociation versus heteroassociation
+
+There are two ways to associate neural activity. **Autoassociation** ties a pattern to itself: a Hopfield network learns a pattern so that a corrupted copy of it can be reconstructed, and the input and the output live in the same population. **Heteroassociation** ties together patterns from different populations. In Vector-HaSH the two sides are:
+
+- A sensory representation, which carries the information to be remembered.
+- A hippocampal representation, which corresponds to a scaffold address.
+
+The network learns the association between them. This matters because the hippocampus no longer has to reconstruct sensory content through its own recurrent attractor dynamics. It recovers an abstract address, and that address is used to rebuild the associated content.
+
+### 3.2 Three populations, two different jobs
+
+The architecture now has three populations:
+
+| Population | Symbol | Role |
+|---|---|---|
+| Grid cells | $$G$$ | Generate the structured scaffold states |
+| Hippocampus | $$H$$ | Provide stable internal addresses |
+| Sensory/non-grid cells | $$S$$ | Represent the information being stored |
+
+The grid–hippocampal circuit is the fixed scaffold, and the hippocampal–sensory circuit is the heteroassociative component. The latter has two sets of learned connections:
+
+1. Sensory → Hippocampus, which lets a sensory input activate its associated address.
+2. Hippocampus → Sensory, which lets a recovered address reconstruct its sensory content.
+
+Both directions are learned, but they do different jobs during retrieval and aren't interchangeable.
+
+### 3.3 Assigning an input to an address
+
+To store a sensory pattern, the model picks a scaffold fixed point and associates the pattern with the corresponding hippocampal state. Let the sensory pattern be a vector $$s_\mu$$ and its assigned hippocampal state $$h_\mu$$, where $$\mu$$ indexes the stored association. The stored memories are then a set of pairs:
+
+$$
+(s_1,h_1),\ (s_2,h_2),\ldots,(s_P,h_P).
+$$
+
+Here $$P$$ is the number of stored patterns. The network learns two mappings:
+
+$$
+s_\mu \longrightarrow h_\mu
+$$
+
+and
+
+$$
+h_\mu \longrightarrow s_\mu.
+$$
+
+The first takes an incoming sensory pattern to its address, and the second takes the address to the sensory content. The address comes from the scaffold, so the sensory pattern has no say in the structure of the attractor landscape. This is the separation the whole architecture is built around.
+
+### 3.4 How are these associations actually learned?
+
+The authors use pseudoinverse learning for the hippocampal–sensory connections. It is worth looking at in some detail, because it is more specific than "two populations connected by adjustable weights."
+
+Collect the hippocampal states into a matrix:
+
+$$
+H=
+\begin{bmatrix}
+| & | & & |\\
+h_1 & h_2 & \cdots & h_P\\
+| & | & & |
+\end{bmatrix}.
+$$
+
+and the sensory patterns into:
+
+$$
+S=
+\begin{bmatrix}
+| & | & & |\\
+s_1 & s_2 & \cdots & s_P\\
+| & | & & |
+\end{bmatrix}.
+$$
+
+Each column is one stored association. $$H$$ has dimensions $$N_h\times P$$ and $$S$$ has dimensions $$N_s\times P$$. The map from sensory patterns to hippocampal states is
+
+$$
+W_{hs}=HS^+.
+$$
+
+and the reverse map is
+
+$$
+W_{sh}=SH^+.
+$$
+
+Here $$S^+$$ and $$H^+$$ are the Moore–Penrose pseudoinverses. The weight matrices have dimensions
+
+$$
+W_{hs}\in\mathbb{R}^{N_h\times N_s}
+$$
+
+and
+
+$$
+W_{sh}\in\mathbb{R}^{N_s\times N_h}.
+$$
+
+so that
+
+$$
+h=W_{hs}s
+$$
+
+and
+
+$$
+s=W_{sh}h.
+$$
+
+For the binary sensory patterns of the basic model, the final sensory reconstruction also applies a sign operation.
+
+The reason for using a pseudoinverse is that plain Hebbian learning sums the outer products of all stored pairs into one weight matrix, so the contributions interfere as more patterns are added. The pseudoinverse takes the relationships among the whole set of stored patterns into account and builds a mapping that reproduces the desired input–output pairs as well as the available dimensions allow. This helps most when the stored patterns aren't orthogonal.
+
+There is a biological caveat. The authors describe a Hebb-like online version of the pseudoinverse rule that can be applied incrementally, but their main numerical results use the exact pseudoinverse for computational efficiency unless stated otherwise. They also show that ordinary bidirectional Hebbian learning gives the same asymptotic capacity scaling with a smaller constant. So pseudoinverse learning is the implementation behind the main results, not a claim that the circuit literally computes a matrix pseudoinverse.
+
+### 3.5 Retrieval: What happens when the cue is corrupted?
+
+Suppose a sensory pattern $$s_\mu$$ has been stored, and the network later sees a corrupted version of it:
+
+$$
+\widetilde{s}_\mu=s_\mu+\epsilon.
+$$
+
+where $$\epsilon$$ is noise. Recovering the original takes four successive transformations.
+
+**Step 1. Sensory input activates the hippocampus.** The corrupted cue is projected onto the hippocampal population:
+
+$$
+h_1=\mathrm{ReLU}(W_{hs}\widetilde{s}_\mu).
+$$
+
+The result isn't necessarily the exact stored state yet, but the sensory-to-hippocampal projection already removes part of the noise.
+
+**Step 2. The hippocampal state drives the grid scaffold.** The hippocampal activity goes through the fixed hippocampal–grid connections:
+
+$$
+g_1=\mathrm{CAN}(W_{gh}h_1).
+$$
+
+CAN stands for the continuous-attractor-network dynamics of the grid population, which push the grid state towards the nearest valid scaffold configuration.
+
+**Step 3. The scaffold restores the hippocampal address.** The recovered grid state projects back to the hippocampus:
+
+$$
+h_2=\mathrm{ReLU}(W_{hg}g_1-\theta).
+$$
+
+This is the key step. The address is now recovered through the attractor dynamics of the fixed scaffold, and the noisy sensory cue is no longer needed to specify it.
+
+**Step 4. The recovered address reconstructs the sensory content.** The hippocampal state is projected back into the sensory population:
+
+$$
+\widehat{s}_\mu=W_{sh}h_2.
+$$
+
+For binary sensory representations the output is thresholded:
+
+$$
+\widehat{s}_\mu=\mathrm{sgn}(W_{sh}h_2).
+$$
+
+For continuous-valued sensory representations the model uses the linear reconstruction directly. The result is the recalled sensory pattern.
+
+### 3.6 The asymmetry in retrieval
+
+The retrieval path can be drawn as
+
+$$
+S\longrightarrow H\longrightarrow G
+$$
+
+$$
+\hspace{30mm}\downarrow
+$$
+
+$$
+S\longleftarrow H\longleftarrow G
+$$
+
+The sensory cue activates the hippocampus, the grid scaffold recovers the correct internal state, and that state returns to the hippocampus before the sensory content is reconstructed. This is not a repeated attempt to reconstruct the sensory input. Two different operations are involved:
+
+1. **Pattern completion:** the scaffold recovers the correct hippocampal attractor.
+2. **Content reconstruction:** the recovered hippocampal state is decoded into sensory activity.
+
+The fixed attractor landscape governs the first, and the learned heteroassociative weights govern the second. This is the mechanism behind separating dynamics from content.
+
+### 3.7 Exact address, approximate content
+
+One consequence shows up as the number of stored patterns grows. You might expect that once the scaffold recovers the right hippocampal address, the sensory pattern comes back perfectly. It doesn't have to. The address can be recovered exactly while the sensory reconstruction is only approximate.
+
+The reason is that the hippocampal–sensory connections are still a finite-dimensional associative mapping, and their weights pick up interference as associations accumulate. The scaffold doesn't degrade in the same way, because its attractor-generating connections are kept separate. This is the basis of the memory continuum, covered in the next unit. For now the two outcomes should be kept apart:
+
+- The scaffold can recover the correct internal address.
+- The sensory decoder may reconstruct the associated content with some loss of detail.
+
+So the network can know which memory it is retrieving without reproducing every detail of it.
+
+### 3.8 The architectural payoff
+
+In a conventional Hopfield network, the same plastic weights both encode the stored patterns and generate the attractor landscape used to retrieve them. Adding patterns therefore interferes with the dynamics needed to retrieve them. Vector-HaSH splits these responsibilities:
+
+| Operation | Mechanism | What happens as memories accumulate? |
+|---|---|---|
+| Address generation | Fixed grid–hippocampal scaffold | Attractor structure is preserved |
+| Address recovery | Scaffold dynamics | Pattern completion remains available |
+| Content storage | Plastic hippocampal–sensory associations | Interference accumulates |
+| Content reconstruction | Hippocampal-to-sensory projection | Recall detail can degrade |
+
+The point is not just that there is an extra layer. The part that has to stay stable is isolated from the part that has to keep learning. The scaffold determines where to retrieve from, and the heteroassociative connections determine what comes back. That is the core of Vector-HaSH item memory.
+
+It also changes the question. Instead of asking how many patterns the network can store, we can ask what happens to the recalled content when the address is still correct and we keep adding memories. That is where the memory cliff gives way to the memory continuum.
