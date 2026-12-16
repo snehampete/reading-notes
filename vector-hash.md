@@ -11,7 +11,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 *Reading notes on Chandra, Sharma, Chaudhuri and Fiete, "Episodic and associative memory from spatial scaffolds in the hippocampus" (Nature, 2025). [DOI: 10.1038/s41586-024-08392-y](https://doi.org/10.1038/s41586-024-08392-y).*
 
 
-## Unit 1. The problem of memory: Attractors, stability and capacity
+## 1. The problem of memory: Attractors, stability and capacity
 
 To see what Vector-HaSH is trying to fix, it helps to start with the Hopfield network, the classical model of associative memory. The question underneath it is where a memory is stored, and what it means for a network to retrieve one.
 
