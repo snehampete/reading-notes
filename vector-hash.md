@@ -644,11 +644,6 @@ to reconstruct the sensory patterns from the hippocampal states. Vary $$P$$ whil
 
 **Experiment C: Reliability versus precision.** For every stored pattern, reconstruct from a noiseless cue, a moderately corrupted cue and a heavily corrupted cue. Measure two things separately: the reconstruction error relative to the original, and whether the reconstruction stays in the correct Voronoi cell. The prediction is that precision falls while reliability stays high. This gets at the distinction that makes the continuum interesting, which a capacity curve alone doesn't.
 
-### 4.10 One limitation to keep in mind
-
-The paper's main analytical arguments depend on proofs in its Supplementary Information, which I haven't read. These notes therefore separate the reported numerical findings from the proofs the authors cite. The experiments above are independent investigations and shouldn't be described as reproductions of the paper until their assumptions and results have been checked.
-
----
 
 **Four ideas to carry forward:**
 
@@ -656,4 +651,210 @@ The paper's main analytical arguments depend on proofs in its Supplementary Info
 2. Interference accumulates in the sensory association weights.
 3. Sensory recall becomes approximate but can stay consistent and identifiable.
 4. The memory continuum is a trade-off between the number of stored items and the detail with which each can be reconstructed.
+## Unit 5. From item memory to sequence memory
 
+So far the network has stored and retrieved individual sensory patterns. Episodic memory also requires remembering the order in which events happened. Take a sequence of experiences:
+
+$$
+A \rightarrow B \rightarrow C \rightarrow D
+$$
+
+Remembering the items isn't enough, because the network also has to keep the transitions between them. The question is how a network can remember long sequences without having to reconstruct a high-dimensional activity pattern at every step. The authors answer it by extending the grid-cell scaffold from item memory to sequence memory.
+
+### 5.1 Why conventional sequence memory fails
+
+The standard approach uses an asymmetric Hopfield network. A symmetric Hopfield network retrieves stable patterns, whereas an asymmetric one is built so that each pattern drives the next. To store a sequence
+
+$$
+\xi^1 \rightarrow \xi^2 \rightarrow \xi^3
+\rightarrow \cdots \rightarrow \xi^T
+$$
+
+the network learns connections such that the current pattern produces its successor. Conceptually:
+
+$$
+s(t+1)=F(s(t))
+$$
+
+where $$F$$ stands for the learned transition dynamics. The difficulty is that the current state has to carry enough information to reconstruct the whole next state. If each state is a high-dimensional sensory pattern, the recurrent connections must preserve a large amount of information at every transition, and errors accumulate along the sequence.
+
+The authors find that asymmetric Hopfield networks fail within about 50 steps, even when the reconstructed states are allowed to be approximate. Adding error correction from the grid–hippocampal scaffold roughly doubles this to about 100 steps but doesn't change how capacity scales with network size. This is the sequential version of the memory cliff.
+
+### 5.2 First attempt: Use abstract grid states instead of sensory patterns
+
+Next they ask whether the sequence could be stored in abstract scaffold states instead of the original sensory patterns. The hippocampus-to-grid connections are trained so that the current hippocampal state produces the next grid state, rather than the next sensory pattern. Capacity stays low, and in their tested configuration recall fails after about 30 steps.
+
+The reason is that grid states, although abstract, are still large and specific activity patterns. The previous hippocampal state has to supply enough information to reconstruct the entire next grid state, so the problem has moved from sensory representations to grid representations without going away.
+
+### 5.3 The key insight: Reconstruct the displacement, not the destination
+
+A grid state can be turned into another grid state by a velocity input, which shifts the grid representation. That velocity is only a two-dimensional vector. So instead of asking the previous hippocampal state to reconstruct a whole high-dimensional grid pattern, the network can be asked to reconstruct the small displacement needed to reach the next state:
+
+$$
+g(t+1)=\mathrm{Shift}(g(t),v(t))
+$$
+
+where:
+
+- $$g(t)$$ is the current grid state.
+- $$v(t)$$ is the two-dimensional velocity vector.
+- $$\mathrm{Shift}$$ is the grid-state transition.
+
+The network only has to remember $$v(t)$$, and the grid dynamics generate the next state. The recurrent network remembers how to move and not the entire destination.
+
+### 5.4 Architecture of the sequence scaffold
+
+There are three main components:
+
+1. The grid-cell network.
+2. The hippocampal network.
+3. A small multilayer perceptron (MLP) that predicts velocity.
+
+The previous hippocampal state is fed into the MLP, which outputs a two-dimensional velocity vector. That vector drives the grid-state transition, and the new grid state generates the next hippocampal state:
+
+$$
+h(t)\rightarrow v(t)\rightarrow g(t+1)
+\rightarrow h(t+1)
+$$
+
+Here $$h(t)$$ is the hippocampal representation. The MLP never has to produce the next hippocampal activity pattern. It predicts only a low-dimensional transition, and the grid network supplies the high-dimensional state.
+
+### 5.5 Why does dimensionality reduction increase sequence capacity?
+
+The two architectures differ in what has to be retrieved at each transition. In conventional sequence memory the previous state must reconstruct the entire next high-dimensional pattern. In Vector-HaSH it must reconstruct only a two-dimensional velocity vector, and the grid dynamics generate the high-dimensional pattern.
+
+The authors' hypothesis is that sequence capacity depends on how much information has to be retrieved at each transition. They test it by increasing the range of possible velocities, meaning the number of distinct step lengths, so that more information is needed to specify the successor. The fraction of correctly recalled sequence decreases systematically as the range grows, in line with the theoretically expected inverse relationship to the number of bits needed to specify the velocity. So the variable that matters is not the dimensionality of the stored state but the information needed to specify its successor.
+
+### 5.6 What did the authors actually achieve?
+
+For the large-capacity sequence experiment they use:
+
+- Grid periods $$\{5,9,13\}$$.
+- Grid neurons $$N_g=275$$.
+- Hippocampal neurons $$N_h=500$$.
+- About $$3.4\times10^5$$ possible grid states in total.
+
+With this setup they show accurate reconstruction of a 14,000-step self-avoiding random Lévy flight sequence. Separately, their statistical capacity experiment reports about $$1.5\times10^5$$ correctly recalled state–velocity associations. These are different measurements: the 14,000-step result is an illustrated sequence, while the $$1.5\times10^5$$ figure counts correctly recalled transitions. The MLP in the illustrated architecture has a single hidden layer of 250 units. Overall, the internal scaffold sequence is reproduced with essentially perfect fidelity over very long sequences.
+
+### 5.7 From sequence scaffolds to episodic memory
+
+A sequence of abstract scaffold states isn't yet an episodic memory, since an episode contains actual sensory experiences. For example:
+
+$$
+\text{Person A}
+\rightarrow
+\text{A conversation}
+\rightarrow
+\text{A particular room}
+\rightarrow
+\text{An event}
+$$
+
+Vector-HaSH attaches sensory inputs to the sequence scaffold through the heteroassociative weights. The scaffold provides the order and the sensory associations provide the content, so the network can remember sequences of sensory experiences. The scaffold doesn't have to represent physical movement. For episodes without a clear spatial or metric variable, the scaffold trajectory can be chosen arbitrarily, which means a spatially structured representation can organise entirely non-spatial experiences.
+
+### 5.8 Sequence memory and the memory continuum
+
+The scaffold recovers its internal grid-state trajectory with essentially perfect fidelity over very long sequences, but the sensory content attached to those states still has finite capacity. The internal sequence therefore stays accurate while sensory reconstruction gets less detailed as the total memorised content grows. This is the sequence counterpart of the memory continuum from Unit 4. The authors examine it in Figures 5i and 5j. The information recovered per sensory input bit falls with sequence length, while the information per synapse approaches a non-zero constant. As before, the abstract structure of the memory is kept even when its detail is not.
+
+## Unit 6. Questions and computational explorations
+
+The sequence scaffold raises several questions worth testing independently. The aim is not to reproduce the paper's figures but to isolate what produces the capacity advantage.
+
+### 6.1 Reproducing the dimensionality reduction
+
+Build two sequence models.
+
+**Model A: Direct transition.** Train a network to predict the next high-dimensional state directly:
+
+$$
+x(t)\rightarrow x(t+1)
+$$
+
+**Model B: Low-dimensional transition.** Train a network to predict a two-dimensional displacement:
+
+$$
+x(t)\rightarrow v(t)
+$$
+
+and use it to generate the next state through a known transition rule. Compare sequence length before failure, transition prediction error, accumulated trajectory error and sensitivity to noise. The goal is to see whether the improvement comes from reducing the information needed at each transition.
+
+### 6.2 How does transition complexity affect recall?
+
+The paper varies the range of possible velocities (Fig. 5e). This can be pushed further. Keep the scaffold size fixed and vary the number of possible transitions from each state, for example 4, 8, 16 and 32, then measure the fraction of correctly recalled transitions. The question is at what point more possible successors cancel the advantage of low-dimensional transition coding.
+
+### 6.3 Does trajectory geometry matter?
+
+The paper shows a self-avoiding random Lévy flight and a hairpin sequence. To see whether trajectory structure affects recall, compare random walks, self-avoiding walks, periodic trajectories, repeated loops and trajectories with long-range jumps, and measure how much of each is reconstructed correctly. This would separate the effect of trajectory structure from the effect of transition dimensionality.
+
+### 6.4 A possible connection to signal processing
+
+This is an exploratory connection, not a claim made by the paper. A trajectory gives a discrete sequence of velocity vectors:
+
+$$
+v(t)=(v_x(t),v_y(t))
+$$
+
+Each component can be analysed with the discrete Fourier transform:
+
+$$
+V_x(k)=\sum_{t=0}^{T-1}
+v_x(t)e^{-i2\pi kt/T}
+$$
+
+$$
+V_y(k)=\sum_{t=0}^{T-1}
+v_y(t)e^{-i2\pi kt/T}
+$$
+
+Questions to look at:
+
+1. Do periodic trajectories produce identifiable spectral peaks?
+2. How does random transition noise affect the velocity spectrum?
+3. Can two trajectories with similar frequency content differ greatly in sequence-recall performance?
+4. Does trajectory reconstruction error correlate with spectral distortion?
+
+The last one is the most useful, because it tests whether frequency-domain similarity actually predicts successful reconstruction. That shouldn't be assumed.
+
+### 6.5 What happens when the transition model is imperfect?
+
+The architecture uses a learned hippocampus-to-velocity mapping. A useful test is to add controlled errors to the velocity output:
+
+$$
+\hat v(t)=v(t)+\epsilon(t)
+$$
+
+where $$\epsilon(t)$$ is a controlled perturbation. Measure how the errors accumulate over long trajectories. This separates two possible sources of failure: incorrect velocity prediction, and failure of the grid scaffold to produce the expected next state.
+
+### 6.6 Questions to carry forward
+
+1. Why is a two-dimensional velocity enough to specify transitions between very high-dimensional grid states?
+2. How does the number of possible next states affect the information needed at each transition?
+3. Is the capacity advantage due to low dimensionality, structured geometry, or both?
+4. How robust is the sequence scaffold to errors in the learned velocity mapping?
+5. Can the same principle be extended to trajectories on manifolds with more than two dimensions?
+
+The fifth is a possible mathematical extension. The paper does not establish it.
+
+## Unit 7. Takeaway
+
+A high-dimensional sequence doesn't necessarily need high-dimensional information at every transition. If the state space has structured geometry, the next state can be generated from a much smaller description of how to move through that space. The conceptual shift is from
+
+$$
+\text{Current state}
+\rightarrow
+\text{Next high-dimensional state}
+$$
+
+to
+
+$$
+\text{Current state}
+\rightarrow
+\text{Low-dimensional transition}
+\rightarrow
+\text{Next state}
+$$
+
+This ties the spatial-navigation role of grid cells to the temporal organisation of episodic memory. The central idea is to learn the transition and not the entire next state.
+
+---
