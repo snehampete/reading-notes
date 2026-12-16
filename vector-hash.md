@@ -542,3 +542,118 @@ In a conventional Hopfield network, the same plastic weights both encode the sto
 The point is not just that there is an extra layer. The part that has to stay stable is isolated from the part that has to keep learning. The scaffold determines where to retrieve from, and the heteroassociative connections determine what comes back. That is the core of Vector-HaSH item memory.
 
 It also changes the question. Instead of asking how many patterns the network can store, we can ask what happens to the recalled content when the address is still correct and we keep adding memories. That is where the memory cliff gives way to the memory continuum.
+
+
+## Unit 4. The memory continuum: Why memories become fuzzy instead of disappearing
+
+### 4.1 The capacity problem has moved, not disappeared
+
+There are now two separate mechanisms: the grid–hippocampal scaffold generates stable addresses, and the heteroassociative connections store and reconstruct sensory content. The scaffold has a finite number of fixed points, and the associative weights have finite capacity too. So what happens when more sensory patterns are stored than there are hippocampal cells?
+
+Let:
+
+- $$N_h$$ = number of hippocampal neurons.
+- $$N_s$$ = number of sensory neurons.
+- $$P$$ = number of stored sensory patterns.
+
+Vector-HaSH recalls up to $$N_h$$ patterns perfectly. Past that point, recall precision falls off gradually, and the information recovered per pattern scales roughly inversely with the number of stored patterns:
+
+$$
+I_{\mathrm{per\ pattern}}\propto\frac{1}{P}
+$$
+
+beyond the initial perfect-recall regime. This is the **memory continuum**. The network doesn't reach a point where it suddenly stops remembering. It trades the precision of each memory against the total number of memories stored.
+
+### 4.2 Why does the scaffold survive while sensory recall degrades?
+
+This is the central part of the mechanism. Retrieval has two stages (Unit 3):
+
+1. Recover the hippocampal address through the grid–hippocampal attractor dynamics.
+2. Decode the sensory content with the hippocampal-to-sensory weights.
+
+The two stages behave differently as patterns accumulate. The scaffold has its own fixed attractor structure, and adding sensory associations doesn't reshape it. The heteroassociative weights, on the other hand, have to hold an increasing number of input–output relationships in a finite number of dimensions, so interference builds up in them. As a result:
+
+- Grid states are recovered almost perfectly.
+- Hippocampal states are recovered almost perfectly.
+- Sensory states become progressively approximate.
+
+This is what Figure 3f of the paper examines. The network can recover the correct address even when it can no longer reconstruct every detail of the content attached to it.
+
+### 4.3 The Voronoi basin: Approximate does not mean incorrect
+
+If the network recalls only an approximate version of a sensory pattern, how do we decide whether it retrieved the right memory? The authors use Voronoi regions. Picture the stored sensory patterns as points in a high-dimensional space. Each pattern has a Voronoi cell, the region of points that are closer to it than to any other stored pattern. A reconstruction can differ from the original and still sit inside the original's cell, in which case it is approximate but still identifies the correct item. In the image case, the recalled picture may have lost detail, but it is still recognisably tied to the right memory and not to another one. This separates reconstruction precision from retrieval reliability.
+
+### 4.4 The reconstruction is consistent
+
+The paper also shows that approximate recall is reproducible. Take two cues: the original noiseless sensory pattern, and a heavily corrupted version of it. Both produce the same approximate reconstruction. The sensory-to-hippocampal projection partly denoises the cue, the scaffold then recovers the exact hippocampal fixed point, and the hippocampal-to-sensory projection reconstructs the content from that fixed point. The reconstruction therefore doesn't depend on how badly the cue was corrupted. Two properties are involved:
+
+- **Precision:** how closely the reconstruction resembles the original.
+- **Reliability:** whether the same memory gives the same reconstruction every time.
+
+Precision drops as memories accumulate, while reliability can stay high. This will matter again when we get to memory palaces.
+
+### 4.5 The clothesline analogy
+
+The paper's analogy for the architecture is a clothesline. The fixed scaffold is the line, with regularly spaced and stable positions, and sensory patterns are the clothes hung on it. Adding another piece of clothing doesn't move the positions. In a conventional Hopfield network the attractor landscape depends on the stored patterns, so the positions, depths and widths of the energy minima vary and spurious minima can appear. In Vector-HaSH the landscape is set by the structured grid states, and sensory patterns are simply associated with states that already exist. That is why the authors stress separating attractor generation from content storage.
+
+### 4.6 What happens after all scaffold states have been used?
+
+The scaffold is finite. Once most or all of its states are occupied, the authors list three options:
+
+1. Stop storing new inputs.
+2. Replace existing memories, for example by sensory overlap, age or random selection.
+3. Let the heteroassociative weights decay slowly, which frees older addresses for reuse.
+
+Vector-HaSH doesn't claim unlimited memory or permanent preservation of every experience. What it offers is a different capacity regime, in which content degrades gradually and the retrieval mechanism itself isn't destroyed.
+
+### 4.7 Familiarity and novelty detection
+
+The architecture also lets the network tell familiar inputs from novel ones. A familiar sensory input activates a hippocampal state tied to one of the scaffold's fixed points. A novel input produces hippocampal and grid-related activity that lies well outside the usual distribution of familiar states. The authors show that deviations in hippocampal firing rates are enough to separate the two, using a decoder with just two hidden units whose parameters are fixed when the scaffold forms. It doesn't need retraining when new memories are added.
+
+Such a recognition signal can decide whether an input should go through pattern completion or trigger the creation of a new memory. This is a separate operation from reconstructing an existing memory, since the network first has to establish whether the input is familiar at all.
+
+### 4.8 What the capacity result actually tells us
+
+The result isn't just that Vector-HaSH stores more patterns. It is that storage capacity and retrieval quality are related differently.
+
+| Property | Conventional Hopfield network | Vector-HaSH |
+|---|---|---|
+| Attractor generation | Depends on learned content | Fixed scaffold |
+| Content storage | Same weights establish attractors | Separate heteroassociative weights |
+| Behaviour beyond capacity | Sharp retrieval failure | Gradual loss of detail |
+| Address recovery | Can fail as attractors degrade | Scaffold states remain recoverable |
+| Sensory reconstruction | Collapses beyond capacity | Precision decreases progressively |
+
+The difference is between preserving the identity of a memory and preserving every detail of its representation, and Vector-HaSH prioritises the identity. A memory can become less precise without turning into a different memory. That is the conceptual basis of the memory continuum.
+
+---
+
+### 4.9 What is worth reproducing computationally?
+
+The paper's claims can be tested directly. Three experiments look most useful.
+
+**Experiment A: Pseudoinverse capacity.** Construct random sensory patterns and corresponding hippocampal patterns, and use
+
+$$
+W_{sh}=SH^+
+$$
+
+to reconstruct the sensory patterns from the hippocampal states. Vary $$P$$ while keeping $$N_h$$ and $$N_s$$ fixed, and measure reconstruction error as the number of stored patterns grows. The prediction is perfect reconstruction up to the available hippocampal dimensionality, then progressive degradation.
+
+**Experiment B: Correlated patterns.** The paper uses both random uncorrelated patterns and natural images, and natural images contain substantial correlations. Compare reconstruction for random binary patterns, correlated patterns, and patterns with deliberately controlled similarity. The question is whether the degradation curve depends on the structure of the stored content.
+
+**Experiment C: Reliability versus precision.** For every stored pattern, reconstruct from a noiseless cue, a moderately corrupted cue and a heavily corrupted cue. Measure two things separately: the reconstruction error relative to the original, and whether the reconstruction stays in the correct Voronoi cell. The prediction is that precision falls while reliability stays high. This gets at the distinction that makes the continuum interesting, which a capacity curve alone doesn't.
+
+### 4.10 One limitation to keep in mind
+
+The paper's main analytical arguments depend on proofs in its Supplementary Information, which I haven't read. These notes therefore separate the reported numerical findings from the proofs the authors cite. The experiments above are independent investigations and shouldn't be described as reproductions of the paper until their assumptions and results have been checked.
+
+---
+
+**Four ideas to carry forward:**
+
+1. The scaffold keeps recovering the correct hippocampal address.
+2. Interference accumulates in the sensory association weights.
+3. Sensory recall becomes approximate but can stay consistent and identifiable.
+4. The memory continuum is a trade-off between the number of stored items and the detail with which each can be reconstructed.
+
