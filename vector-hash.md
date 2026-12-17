@@ -1077,7 +1077,104 @@ Limitations:
 - This is a one-dimensional modular-arithmetic check. It doesn't reproduce Vector-HaSH's two-dimensional hexagonal lattice or its hippocampal–grid attractor dynamics.
 - The paper uses coprime periods, which maximise the spatial extent that can be coded. The non-coprime case here is a contrast to build intuition and isn't a critique of the paper.
 
+### 7.3 Investigation 3: Vector-HaSH retrieval and the memory continuum (Figure 3e)
 
+#### 7.3.1 Motivation
+
+The first two investigations checked elementary properties of periodic shifts and modular arithmetic in one dimension. This one goes to the mechanism the paper uses to avoid a sharp memory cliff: a fixed grid–hippocampal scaffold combined with plastic sensory heteroassociation, which gives a gradual trade-off between the number of stored patterns and reconstruction detail (the memory continuum).
+
+Figure 3e compares Vector-HaSH with an end-to-end trained tail-biting autoencoder on correlated natural-image patterns (`bw-mini-imagenet`). In the paper, Vector-HaSH's mean-subtracted cosine similarity declines gradually as more patterns are stored, while the autoencoder shows a cliff. The investigation here is my own. I implement the core discrete equations on a modest network and look at how recall behaves as the number of stored patterns grows. It is an attempt to check the behaviour, not a figure-for-figure reproduction, and 7.3.4 lists what would have to be settled before calling it one.
+
+#### 7.3.2 Core scaffold and heteroassociative equations
+
+These are the discrete equations from the Methods. Each of the $$M$$ grid modules has period $$\lambda_m$$ and a one-hot state of dimension $$\lambda_m^2$$. The modules are concatenated into a binary vector $$g \in \{0, 1\}^{N_g}$$ with $$N_g = \sum_m \lambda_m^2$$. Within-module continuous-attractor recurrence is written as module-wise winner-take-all dynamics:
+
+$$
+g(t+1) = \mathrm{CAN}[g(t)],
+$$
+
+with equilibrium states indexed by $$\vec{x}$$ as $$g_{\vec{x}}$$, and $$N_{\mathrm{patts}} = \prod_m \lambda_m^2$$ for coprime periods.
+
+Grid states project to the hippocampus through a fixed sparse random matrix $$W_{hg} \in \mathbb{R}^{N_h \times N_g}$$, which has Gaussian entries of which a fraction $$\gamma$$ is retained. With threshold $$\theta$$,
+
+$$
+h_{\vec{x}} = \mathrm{ReLU}[W_{hg} g_{\vec{x}} - \theta].
+$$
+
+The return weights from hippocampus to grid are set by Hebbian learning over the predetermined pairs $$(g_{\vec{x}}, h_{\vec{x}})$$:
+
+$$
+W_{gh} = \frac{1}{N_h} \sum_{\vec{x}} g_{\vec{x}} h_{\vec{x}}^T,
+$$
+
+which gives the scaffold recurrence
+
+$$
+g(t+1) = \mathrm{CAN}[W_{gh} h(t)],
+$$
+
+$$
+h(t+2) = \mathrm{ReLU}[W_{hg} g(t+1) - \theta].
+$$
+
+To store $$N_{\mathrm{patts}}$$ sensory patterns, put them in the columns of $$S \in \mathbb{R}^{N_s \times N_{\mathrm{patts}}}$$ and the hippocampal states at their scaffold locations in the columns of $$H \in \mathbb{R}^{N_h \times N_{\mathrm{patts}}}$$. The pseudoinverse associations are
+
+$$
+W_{hs} = H S^+, \qquad W_{sh} = S H^+,
+$$
+
+where $$S^+$$ and $$H^+$$ are the Moore–Penrose pseudoinverses. For binary sensory cues, retrieval is
+
+$$
+h(t+1) = \mathrm{ReLU}[W_{hs} s(t)],
+$$
+
+$$
+g(t+2) = \mathrm{CAN}[W_{gh} h(t+1)],
+$$
+
+$$
+h(t+3) = \mathrm{ReLU}[W_{hg} g(t+2) - \theta],
+$$
+
+$$
+s(t+4) = \mathrm{sgn}[W_{sh} h(t+3)].
+$$
+
+For continuous-valued sensory patterns the sign is replaced by the linear readout. One caution on indexing: the Methods give these steps as two separate pairs of equations, each with its own time index. The chain above joins them and shifts the later indices, so the time labels are mine and not the paper's.
+
+#### 7.3.3 Pseudoinverse geometry and why degradation is gradual
+
+The matrix
+
+$$
+P_H = H^+ H
+$$
+
+is an orthogonal projector. It is idempotent ($$P_H^2 = P_H$$), and its trace equals the rank of $$H$$. Because $$h_\mu = H e_\mu$$ for the $$\mu$$-th stored address, the linear part of the hippocampus-to-sensory map acts on a stored address as
+
+$$
+W_{sh} h_\mu = S H^+ H e_\mu = S P_H e_\mu.
+$$
+
+If the columns of $$H$$ are linearly independent, which requires at most $$N_h$$ stored patterns, then $$P_H$$ is the identity and $$W_{sh} h_\mu = s_\mu$$, so every stored pattern is reproduced exactly before the sign nonlinearity. This is the perfect-recall regime up to $$N_h$$ patterns. Beyond that, the rank of $$H$$ is at most $$N_h$$, which is less than the number of stored patterns. $$P_H$$ then projects onto a subspace of dimension at most $$N_h$$, and the reconstruction $$S P_H e_\mu$$ is only an approximation of $$s_\mu$$ that gets coarser as more patterns share those $$N_h$$ dimensions.
+
+This fits the paper's separation of scaffold state recovery (attractor cleanup in the grid–hippocampal loop) from sensory decoding (a feedforward readout through $$W_{sh}$$). The decoder is not part of a monolithic recurrent matrix that also defines the attractors, so adding items degrades the fidelity of recalled content progressively and doesn't collapse the attractor landscape all at once.
+
+#### 7.3.4 Research question, predictions and what still needs checking
+
+The research question is whether, when the discrete scaffold and heteroassociative retrieval are simulated on a small network with an increasing number of stored patterns, sensory recall degrades gradually and not as a sudden drop to zero. The predictions are:
+
+1. With noiseless cues, the scaffold and hippocampal states are recovered reliably across the loads tested. Sensory recall is exact up to $$N_h$$ stored patterns and then declines progressively.
+2. The similarity or error curve declines smoothly with load, unlike a cliff where recall collapses past a single threshold.
+
+To make a comparison with the paper meaningful, the setup for Fig. 3e should match what the Methods specify: $$\lambda=\{3,4,5\}$$, $$N_g=50$$, $$N_h=400$$, $$N_s=3{,}600$$, $$\gamma=0.6$$, $$\theta=0.5$$, curves averaged over five runs with different $$W_{hg}$$, and up to $$N_{\mathrm{patts}}=3{,}600$$ stored patterns. The images are 3,600 greyscale `bw-mini-imagenet` images, centre-cropped to the middle $$60\times60$$ region, from the first six classes. Some details are not spelled out in the main text or Methods:
+
+- How the sparsification mask on $$W_{hg}$$ is chosen. A uniformly random mask is the natural reading but is an assumption.
+- The exact definition of the mean-subtracted cosine similarity plotted in Fig. 3e.
+- The training details of the autoencoder baseline, beyond "matched architecture and size".
+
+These need to be checked against the Supplementary Information or the FieteLab code before any claim of reproducing the figure. A reasonable plan is to debug the equations first on synthetic random patterns in Colab, and only then move to the correlated images, noting explicitly whether the dataset and preprocessing match the paper.
 
 
 
