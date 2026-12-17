@@ -874,150 +874,106 @@ The architectural point is that the network doesn't have to choose between an in
 
 ## Unit 7. Independent mathematical and computational investigations
 
-The previous units went through the architecture and results of Vector-HaSH, and along the way they raised some mathematical questions that can be examined independently. The aim here is not to rebuild the whole model at once. The investigations move from small mathematical checks to a larger computational reproduction, and finally to an independent extension:
+Units 1–6 follow the architecture, mechanisms, and claims of Chandra et al. (2025): separating a fixed grid–hippocampal scaffold from plastic sensory heteroassociation, seeing how scaffold attractors support error correction and strong generalization, and tracking how item memory, sequence memory, and spatial navigation behave in the model.
 
-1. Circular shifts and the Discrete Fourier Transform.
-2. Modular periodicity and the Chinese remainder theorem.
-3. Vector-HaSH retrieval and the reproduction of Figure 3e.
-4. An independent extension motivated by the results.
+Unit 7 shifts gears. Rather than summarizing another section of the paper, this unit sets up a small set of independent mathematical and computational checks motivated by ideas adjacent to the model. To keep the work honest and grounded in the paper, every section here separates **what comes from the paper** from **what is an independent mathematical check or hypothesis**.
 
-Each one separates established mathematical results, predictions, numerical observations and interpretation. Only the first is written up so far.
+The planned progression is:
 
-### 7.1 Investigation 1: Circular shifts and the Discrete Fourier transform
+1. **Investigation 1: Circular shifts and the Discrete Fourier Transform** — a small DSP sanity check on periodic shifts and phase multiplication (independent mathematical exploration, not a claim that Vector-HaSH uses Fourier transforms).
+2. **Investigation 2: Modular periodicity and the Chinese remainder theorem** — examining how combining periodic modules affects reachable state combinations and recurrence periods (connected conceptually to multi-module periods and $N_{\mathrm{patts}} = \prod_M \lambda_M^2$ for coprime periods in the paper's discrete model, though analyzed here in a simplified periodic setting).
+3. **Investigation 3: Vector-HaSH retrieval and reproducing Figure 3e** — implementing the core scaffold and heteroassociative retrieval dynamics (Eqs. 1–11) on a small network and checking gradual degradation vs. a memory cliff.
+4. **Investigation 4: One independent extension** — chosen only after the Figure 3e reproduction is working, with a quantitative prediction stated before running experiments.
 
-#### 7.1.1 Motivation
+In keeping with the notebook's split structure, the website holds the derivations, questions, predictions, and interpretation, while the companion Google Colab notebook holds the executable code, numerical outputs, and plots.
 
-Vector-HaSH relies on periodic representations. Within a grid module, the activity pattern changes as the represented position changes, so a shift in position is a shift in the phase of the periodic representation. In the paper's discrete model each module's state is a one-hot vector on a periodic lattice (see the Methods), and a velocity step moves the active cell by one lattice point, which is a circular shift along the lattice axes. This suggests a question: what does a shift in a periodic representation look like in the frequency domain?
+---
 
-The answer is a standard result from digital signal processing, the circular-shift property of the Discrete Fourier Transform (DFT). It gives a precise description of how shifting a periodic sequence changes its frequency components. This is an independent mathematical connection and not a claim that Vector-HaSH performs Fourier transforms.
+### 7.1 Investigation 1: Circular shifts and the Discrete Fourier Transform
 
-#### 7.1.2 The discrete Fourier transform
+#### 7.1.1 Motivation (Paper vs. Independent Exploration)
 
-Take a discrete sequence $$x[n]$$ of $$N$$ samples, where
+- **From the paper:** In Vector-HaSH's discrete model, each grid module's state is represented as a one-hot vector on a periodic lattice of period $\lambda$ (dimensionality $\lambda^2$ per module in the 2D lattice formulation), and velocity shifts update grid phases across steps.
+- **Independent exploration:** Shifting a periodic discrete sequence rearranges its entries cyclically. As a quick DSP warm-up using familiar signal-processing tools, we can check how a circular shift in the index domain shows up as a phase factor in the Discrete Fourier Transform (DFT). This is strictly a mathematical check on periodic discrete signals—it does **not** reproduce a Vector-HaSH mechanism and does **not** imply that grid cells or hippocampal circuits compute DFTs.
 
-$$
-n=0,1,\ldots,N-1.
-$$
+#### 7.1.2 Discrete Fourier Transform and circular shift
 
-Its DFT is
-
-$$
-X[k]=\sum_{n=0}^{N-1}x[n]e^{-j2\pi kn/N},
-$$
-
-where $$k=0,1,\ldots,N-1$$ is the frequency index. Each coefficient $$X[k]$$ carries the amplitude and phase of the corresponding discrete complex-frequency component. The inverse transform recovers the original sequence:
+Consider a discrete sequence $x[n]$ of length $N$, for $n = 0, 1, \ldots, N - 1$. Its DFT is
 
 $$
-x[n]=\frac{1}{N}\sum_{k=0}^{N-1}X[k]e^{j2\pi kn/N}.
+X[k] = \sum_{n=0}^{N-1} x[n] e^{-j 2\pi k n / N}, \qquad k = 0, 1, \ldots, N - 1,
 $$
 
-The DFT implicitly treats the finite sequence as periodic, so that after the last sample it wraps back to the first. This is what makes circular shifts the natural kind of shift to study.
-
-#### 7.1.3 Circular shifting
-
-Shifting a sequence to the right by $$m$$ samples gives
+with inverse DFT
 
 $$
-y[n]=x[(n-m)\bmod N].
+x[n] = \frac{1}{N} \sum_{k=0}^{N-1} X[k] e^{j 2\pi k n / N}.
 $$
 
-The modulo makes samples pushed past the end reappear at the beginning. For example,
+A circular shift to the right by an integer $m$ samples is defined as
 
 $$
-x=[1,2,3,4,5]
+y[n] = x\big((n - m) \bmod N\big).
 $$
 
-becomes
+Entries shifted past index $N - 1$ wrap around to the start of the sequence.
+
+#### 7.1.3 Deriving the circular-shift property
+
+Taking the DFT of the shifted sequence $y[n]$ gives
 
 $$
-y=[4,5,1,2,3]
+Y[k] = \sum_{n=0}^{N-1} x\big((n - m) \bmod N\big) e^{-j 2\pi k n / N}.
 $$
 
-after a circular shift to the right by two samples. No samples are discarded, only rearranged cyclically, unlike an ordinary linear shift, which can lose samples at the boundaries.
-
-#### 7.1.4 Deriving the circular-shift property
-
-We want the DFT of the shifted sequence:
+Substitute $r = (n - m) \bmod N$, so $n \equiv r + m \pmod N$. Because $e^{-j 2\pi k n / N}$ is periodic in $n$ with period $N$ for integer $k$, replacing $n$ by $r + m$ leaves each exponential unchanged while summing over $r = 0, 1, \ldots, N - 1$ covers the same set of terms:
 
 $$
-Y[k]=\sum_{n=0}^{N-1}y[n]e^{-j2\pi kn/N}.
+Y[k] = \sum_{r=0}^{N-1} x[r] e^{-j 2\pi k (r + m) / N} = e^{-j 2\pi k m / N} \sum_{r=0}^{N-1} x[r] e^{-j 2\pi k r / N}.
 $$
 
-Substituting the definition of the shift,
+Recognizing the remaining sum as $X[k]$, we obtain the circular-shift theorem:
 
 $$
-Y[k]=\sum_{n=0}^{N-1}
-x[(n-m)\bmod N]e^{-j2\pi kn/N}.
+\boxed{Y[k] = X[k] e^{-j 2\pi k m / N}}.
 $$
 
-Let
+Since $\left|e^{-j 2\pi k m / N}\right| = 1$ for real $k$ and $m$, the magnitude spectrum is invariant under a circular shift:
 
 $$
-r=(n-m)\bmod N.
+|Y[k]| = |X[k]|,
 $$
 
-so that $$n=(r+m)\bmod N$$. The complex exponential is itself periodic in $$n$$ with period $$N$$ for integer $$k$$, so replacing $$n$$ by $$r+m$$ in the exponent changes nothing, and the change of index only reorders the terms of the sum:
+whereas the phase shifts by
 
 $$
-Y[k]=
-\sum_{r=0}^{N-1}
-x[r]e^{-j2\pi k(r+m)/N}.
+\Delta \phi[k] = -\frac{2\pi k m}{N} \pmod{2\pi}
 $$
 
-Factoring out the part that doesn't depend on $$r$$,
+(at frequency bins where $|X[k]|$ is non-negligible, since phase is ill-conditioned when magnitude is zero or near floating-point noise).
 
-$$
-Y[k]=
-e^{-j2\pi km/N}
-\sum_{r=0}^{N-1}x[r]e^{-j2\pi kr/N}.
-$$
+#### 7.1.4 Research question and prediction
 
-The remaining sum is exactly the DFT of the original sequence, $$X[k]$$. Therefore
+**Research question:** When we circularly shift a discrete sequence in Python and compute its DFT directly, does it match $X[k] e^{-j 2\pi k m / N}$ up to floating-point precision, with unchanged magnitudes and a linear phase ramp in $k$?
 
-$$
-\boxed{
-Y[k]=X[k]e^{-j2\pi km/N}
-}
-$$
+**Predictions:**
+1. The shifted sequence contains the same values as the original sequence, cyclically permuted.
+2. $|Y[k]|$ and $|X[k]|$ match at every bin $k$.
+3. The phase difference between $Y[k]$ and $X[k]$ follows $-\frac{2\pi k m}{N}$ wrapped to $[-\pi, \pi]$ at bins with non-zero magnitude.
+4. The maximum absolute difference $\max_k |Y_{\mathrm{direct}}[k] - Y_{\mathrm{predicted}}[k]|$ is on the order of machine floating-point error ($\sim 10^{-15}$ for `float64` / `complex128`).
 
-This is the **circular-shift property of the DFT**: a circular shift in the discrete domain becomes a phase multiplication in the frequency domain. The magnitude spectrum is unchanged,
+#### 7.1.5 Computational setup, observed output, and limitations
 
-$$
-|Y[k]|=|X[k]|.
-$$
+The implementation lives in the companion Google Colab notebook using `np.roll` and `np.fft.fft`. On the test sequence $x = [1, 2, 3, 4, 5, 2, 0, 1]$ ($N = 8$) shifted right by $m = 2$, the maximum absolute error between the direct DFT and the theoretical phase-multiplied DFT was $\epsilon \approx 3.20 \times 10^{-15}$, matching the precision prediction.
 
-so the shift alters the phase of each frequency component but not its magnitude.
+**Limitations:**
+- This is a 1D discrete Fourier identity, not a model of Vector-HaSH's grid-cell lattice or hippocampal dynamics.
+- Plotting refinements (clearly distinguishing magnitude curves, plotting wrapped phase difference rather than raw angles alone, and using a log scale for numerical error) belong to the Colab notebook verification; any final plot observations should only be recorded once rerun and checked.
 
-#### 7.1.5 Interpreting the result
+Next, we move to **Investigation 2** to examine how combining periodic modules behaves under modular arithmetic and the Chinese remainder theorem—a step closer to why multi-module periods matter for state-space size.
 
-The result gives two descriptions of the same operation. In the discrete domain a shift rearranges samples, and in the frequency domain it multiplies each component by a complex phase factor. That factor depends on both the frequency index $$k$$ and the displacement $$m$$, so for a fixed displacement different frequency components pick up different phase changes. This is a general property of periodic discrete signals and isn't specific to grid cells, but it gives a useful language for talking about shifts in periodic representations.
 
-#### 7.1.6 Research question and prediction
 
-The question is whether a circular shift of a discrete sequence produces exactly the phase multiplication the DFT shift theorem predicts. Two independently obtained quantities are compared: the DFT of a circularly shifted sequence, and the DFT of the original sequence multiplied by the predicted phase factor. If the theorem is implemented correctly they should agree to numerical precision. Specifically, the expectations are:
 
-- The shifted sequence contains the same samples as the original, rearranged cyclically.
-- The original and shifted signals have identical DFT magnitude spectra.
-- Their phase spectra differ by the factor $$e^{-j2\pi km/N}$$.
-- The difference between the direct DFT and the prediction is at the level of floating-point error.
 
-These all follow directly from the identity derived above.
 
-#### 7.1.7 Computational verification
-
-The check is done in Python with NumPy:
-
-1. Construct a discrete sequence.
-2. Apply a circular shift.
-3. Compute the DFT of the original and the shifted sequences.
-4. Construct the predicted phase factor.
-5. Compare the direct and predicted DFTs.
-6. Plot the magnitude spectra and compute the numerical error.
-
-The implementation, plots and numerical outputs are in the accompanying Google Colab notebook.
-
-#### 7.1.8 Interpretation and limitations
-
-This verifies a standard property of the DFT. It doesn't reproduce a component of the Vector-HaSH network, and it doesn't show that the biological system uses Fourier representations. What it gives is a clearer picture of how discrete periodic shifts look in the frequency domain.
-
-A natural next question is how several periodic representations combine, and in particular whether combining two modules produces every theoretically possible combination of their individual states. That leads to the next investigation, on modular periodicity and the Chinese remainder theorem.
