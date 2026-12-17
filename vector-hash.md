@@ -1177,7 +1177,47 @@ To make a comparison with the paper meaningful, the setup for Fig. 3e should mat
 These need to be checked against the Supplementary Information or the FieteLab code before any claim of reproducing the figure. A reasonable plan is to debug the equations first on synthetic random patterns in Colab, and only then move to the correlated images, noting explicitly whether the dataset and preprocessing match the paper.
 
 
+### 7.4 Investigation 4: Does a fuzzy memory act like a low-pass filter? (2D FFT of reconstruction error)
 
+#### 7.4.1 Motivation
+
+The paper shows that as more items are stored, sensory recall degrades smoothly (the memory continuum) and doesn't collapse at a cliff. It evaluates the model on both random binary vectors and correlated natural images (`bw-mini-imagenet`, described in the Methods).
+
+Degraded or compressed images tend to lose fine edges and high spatial frequencies first, while blurry low-frequency shapes survive, which is what a low-pass filter does. So for a 2D pattern stored by heteroassociation, a question arises. When recall gets fuzzier at higher load, is the error concentrated at high spatial frequencies, spread evenly across frequencies, or shaped by the spectrum of the stored signals themselves? This is an independent signal-processing probe. The paper doesn't formulate Vector-HaSH in terms of 2D Fourier spectra or frequency filtering.
+
+#### 7.4.2 2D reconstruction error and spatial frequency spectrum
+
+Suppose a 2D pattern $$s_{\mathrm{true}}(x, y)$$ of size $$N_x \times N_y$$ is stored and retrieved as $$s_{\mathrm{rec}}(x, y)$$. The reconstruction error image is
+
+$$
+e(x, y) = s_{\mathrm{rec}}(x, y) - s_{\mathrm{true}}(x, y).
+$$
+
+Its two-dimensional Discrete Fourier Transform is
+
+$$
+E(k_x, k_y) = \sum_{x=0}^{N_x-1} \sum_{y=0}^{N_y-1} e(x, y) e^{-j 2\pi (k_x x / N_x + k_y y / N_y)},
+$$
+
+with power spectrum $$|E(k_x, k_y)|^2$$. Binning the frequencies by radial spatial frequency $$r = \sqrt{k_x^2 + k_y^2}$$ (taking signed frequency indices, so the high-index bins wrap to negative frequencies) shows how error power is distributed from coarse (low $$r$$) to fine (high $$r$$) spatial scales. The radial profile of the error can then be set against the radial profile of the true pattern's own power spectrum. For the paper's images, the sensory vector of length 3,600 reshapes to a $$60 \times 60$$ array.
+
+#### 7.4.3 Research question and predictions
+
+The question is whether, as more patterns are stored and sensory reconstruction becomes approximate, the 2D error spectrum behaves like high-frequency loss (low-pass filtering), follows the frequency distribution of the input signals, or depends on whether the inputs have strong spatial correlations.
+
+The linear readout from 7.3.3 suggests what to expect. For continuous-valued patterns the reconstruction is $$S P_H e_\mu$$, so the error is a combination of the other stored patterns plus a shrinkage of the true one. It should therefore inherit the spectrum of the stored patterns and not impose a frequency cutoff of its own. This is an expectation from that derivation and has not been tested. It leads to two predictions:
+
+1. For patterns without strong low-frequency dominance, such as unstructured or roughly flat-spectrum patterns, error energy should not wipe out the high frequencies while leaving the low ones intact. Interference should appear across spatial frequencies in line with the pseudoinverse readout.
+2. For spatially correlated patterns, where energy is concentrated at low spatial frequencies, the error power and its radial profile should look noticeably different from the unstructured case. If the profile tracks the signal's own spectrum, the frequency bias comes from the statistics of the inputs and not from a built-in low-pass filter. A true low-pass effect would show up as the error growing relative to the signal at high $$r$$, so the comparison that matters is error power against signal power at each radius, not the absolute error spectrum alone.
+
+#### 7.4.4 Computational plan and limitations
+
+In the companion Google Colab notebook, 2D patterns (reshaped from the sensory vectors) will be stored in increasing numbers. For each load the notebook will compute $$e(x, y)$$ and its 2D FFT and radial power profile, and compare unstructured against correlated 2D inputs with the predictions above.
+
+Limitations:
+
+- Viewing reconstruction error through a 2D DFT is an independent analytical lens. It doesn't mean Vector-HaSH computes 2D Fourier transforms or acts as a frequency filter.
+- The small synthetic grids or proxy 2D patterns used in Colab are for testing the spectral question cleanly, and shouldn't be confused with full-scale results on the paper's `bw-mini-imagenet` dataset.
 
 
 
