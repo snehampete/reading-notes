@@ -970,7 +970,7 @@ The implementation lives in the companion Google Colab notebook using `np.roll` 
 - This is a 1D discrete Fourier identity, not a model of Vector-HaSH's grid-cell lattice or hippocampal dynamics.
 - Plotting refinements (clearly distinguishing magnitude curves, plotting wrapped phase difference rather than raw angles alone, and using a log scale for numerical error) belong to the Colab notebook verification; any final plot observations should only be recorded once rerun and checked.
 
-Next, we move to **Investigation 2** to examine how combining periodic modules behaves under modular arithmetic and the Chinese remainder theorem—a step closer to why multi-module periods matter for state-space size.
+Next, we move to **Investigation 2** to examine how combining periodic modules behaves under modular arithmetic and the Chinese remainder theorem, a step closer to why multi-module periods matter for state-space size.
 
 
 
