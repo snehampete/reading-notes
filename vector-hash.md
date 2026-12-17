@@ -1181,7 +1181,7 @@ These need to be checked against the Supplementary Information or the FieteLab c
 
 #### 7.4.1 Motivation
 
-The paper shows that as more items are stored, sensory recall degrades smoothly (the memory continuum) and doesn't collapse at a cliff. It evaluates the model on both random binary vectors and correlated natural images (`bw-mini-imagenet`, described in the Methods).
+The paper shows that as more items are stored, sensory recall degrades smoothly (the memory continuum) and doesn't collapse at a cliff. It evaluates the model on both random binary vectors and correlated natural images (described in the Methods).
 
 Degraded or compressed images tend to lose fine edges and high spatial frequencies first, while blurry low-frequency shapes survive, which is what a low-pass filter does. So for a 2D pattern stored by heteroassociation, a question arises. When recall gets fuzzier at higher load, is the error concentrated at high spatial frequencies, spread evenly across frequencies, or shaped by the spectrum of the stored signals themselves? This is an independent signal-processing probe. The paper doesn't formulate Vector-HaSH in terms of 2D Fourier spectra or frequency filtering.
 
