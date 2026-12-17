@@ -972,6 +972,114 @@ The implementation lives in the companion Google Colab notebook using `np.roll` 
 
 Next, we move to **Investigation 2** to examine how combining periodic modules behaves under modular arithmetic and the Chinese remainder theorem, a step closer to why multi-module periods matter for state-space size.
 
+### 7.2 Investigation 2: Modular periodicity and the Chinese remainder theorem
+
+#### 7.2.1 Motivation
+
+In the paper's discrete model, each grid module represents a periodic phase on a two-dimensional lattice of period $$\lambda_i$$, which gives $$\lambda_i^2$$ states per module. When the periods $$\lambda_1, \dots, \lambda_M$$ are coprime, the combined grid representation can encode $$N_{\mathrm{patts}} = \prod_i \lambda_i^2$$ distinct spatial locations (Methods). For periods $$\{3,4,5\}$$ this is 3,600, the value the paper uses in its simulations.
+
+The investigation here is my own trial. Before dealing with two-dimensional hexagonal lattices, the same question can be asked in one dimension with modular arithmetic. If you step forward one unit at a time across several periodic modules, when does the joint state repeat, and do you visit every possible combination of module phases? This gives a number-theoretic picture of why coprime periods maximise the joint period and why shared factors shrink the reachable state space.
+
+#### 7.2.2 Ambiguity in a single periodic module
+
+Take one periodic module with period $$p$$. As an integer position $$x \in \mathbb{Z}_{\ge 0}$$ advances, the module records only the remainder
+
+$$
+r = x \bmod p.
+$$
+
+Two positions $$x_1$$ and $$x_2$$ give the same module state whenever
+
+$$
+x_1 \equiv x_2 \pmod p.
+$$
+
+The module can't tell $$x$$ from $$x + p$$, $$x + 2p$$ and so on, so it specifies position only up to multiples of its period. This resembles aliasing in sampled signals, but only as an analogy. The paper doesn't claim that grid cells sample in the signal-processing sense.
+
+#### 7.2.3 Combining modules: coprime periods and the CRT
+
+Now combine $$M$$ modules with periods $$p_1, p_2, \dots, p_M$$. Stepping forward from $$x = 0$$ produces the tuple of residues
+
+$$
+\big(x \bmod p_1,\; x \bmod p_2,\; \dots,\; x \bmod p_M\big).
+$$
+
+The **Chinese remainder theorem (CRT)** says that if the periods are pairwise coprime ($$\gcd(p_i, p_j) = 1$$ for all $$i \neq j$$), then for every tuple of remainders $$(a_1, \dots, a_M)$$ with $$0 \le a_i < p_i$$ there is a unique integer $$x$$ modulo
+
+$$
+P = \prod_{i=1}^{M} p_i
+$$
+
+such that $$x \equiv a_i \pmod{p_i}$$ for all $$i$$. For a trajectory stepping forward from $$x = 0$$, this means:
+
+- The joint state first repeats after $$\operatorname{lcm}(p_1, \dots, p_M) = \prod_i p_i$$ steps.
+- Each of the $$\prod_i p_i$$ possible residue combinations is visited exactly once before the repeat.
+
+With the pairwise coprime periods $$\{3, 4, 5\}$$,
+
+$$
+\operatorname{lcm}(3, 4, 5) = 3 \times 4 \times 5 = 60.
+$$
+
+and all 60 possible triples $$(a_1, a_2, a_3)$$ are reached along a single unit-step trajectory.
+
+This also explains the paper's count. In two dimensions each axis wraps independently with the same periods, so each axis covers $$\prod_i \lambda_i$$ positions and the full lattice covers $$(\prod_i \lambda_i)^2 = \prod_i \lambda_i^2$$ locations. For $$\{3,4,5\}$$ that is $$60^2 = 3600$$.
+
+#### 7.2.4 What changes when periods share a factor?
+
+If two periods $$p_1$$ and $$p_2$$ are not coprime, so that $$d = \gcd(p_1, p_2) > 1$$, the joint period drops from the product to the least common multiple:
+
+$$
+L = \operatorname{lcm}(p_1, p_2) = \frac{p_1 p_2}{\gcd(p_1, p_2)}.
+$$
+
+Moreover, not every pair $$(a_1, a_2)$$ comes from a single underlying integer $$x$$. The generalised Chinese remainder theorem says the system
+
+$$
+x \equiv a_1 \pmod{p_1}, \qquad x \equiv a_2 \pmod{p_2}
+$$
+
+has a solution if and only if
+
+$$
+a_1 \equiv a_2 \pmod{\gcd(p_1, p_2)}.
+$$
+
+When a solution exists, it is unique modulo $$\operatorname{lcm}(p_1, p_2)$$.
+
+Take the non-coprime pair $$\{4, 6\}$$:
+
+- Total possible residue pairs: $$4 \times 6 = 24$$.
+- Greatest common divisor: $$\gcd(4, 6) = 2$$.
+- Recurrence period: $$\operatorname{lcm}(4, 6) = \frac{24}{2} = 12$$.
+
+Because $$\gcd(4, 6) = 2$$, a position $$x$$ leaves the same remainder modulo 2 whether it is reduced modulo 4 or modulo 6. So $$a_1$$ and $$a_2$$ must have the same parity. Starting from $$(0, 0)$$, the trajectory visits only the 12 even–even and odd–odd pairs, and the other 12 mixed-parity pairs are never reached.
+
+#### 7.2.5 Research questions and predictions
+
+Questions:
+
+1. For a given set of periods, how many steps does it take for the joint residue tuple to return to $$(0, \dots, 0)$$?
+2. How many distinct combinations does a single unit-step trajectory visit, compared with the total $$\prod_i p_i$$?
+3. In the non-coprime case, do the unreachable pairs match the condition $$a_1 \not\equiv a_2 \pmod{\gcd(p_1, p_2)}$$?
+
+Predictions:
+
+- For $$\{3, 4, 5\}$$: recurrence period 60, with 60 of 60 combinations reached (100% coverage).
+- For $$\{4, 6\}$$: recurrence period 12, with 12 of 24 combinations reached (50% coverage), and all 12 unreachable pairs having opposite parity.
+
+#### 7.2.6 Computational plan and limitations
+
+The companion Google Colab notebook will simulate unit-step trajectories for $$\{3, 4, 5\}$$ and $$\{4, 6\}$$, record the visited residue tuples, measure the step at which the first repeat occurs, and separate reachable from unreachable pairs for $$\{4, 6\}$$.
+
+Limitations:
+
+- This is a one-dimensional modular-arithmetic check. It doesn't reproduce Vector-HaSH's two-dimensional hexagonal lattice or its hippocampal–grid attractor dynamics.
+- The paper uses coprime periods, which maximise the spatial extent that can be coded. The non-coprime case here is a contrast to build intuition and isn't a critique of the paper.
+
+
+
+
 
 
 
