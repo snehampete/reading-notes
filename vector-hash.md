@@ -6,7 +6,7 @@ permalink: /vector-hash/index.html
 
 *Undergrad reading notes on Chandra, Sharma, Chaudhuri and Fiete, "Episodic and associative memory from spatial scaffolds in the hippocampus" (Nature, 2025). [DOI: 10.1038/s41586-024-08392-y](https://doi.org/10.1038/s41586-024-08392-y)*
 
-The caveats, the Colab runs and the judgment calls about what is and isn't a real result are my trials. Anything labelled "my check" is a warm-up exercise, not a claim about the paper.
+The caveats, the Colab runs and the judgment calls about what is and isn't a real result are my trials. I used an LLM to check the math and tighten wording; the questions and checks are my trials
 
 
 ## 1. Memories are not files
@@ -163,3 +163,7 @@ If the measured variance tracks $$2D/r$$ when $$\sqrt{2D/r}\ll\lambda_{\min}$$ a
 When more than $$N_h$$ landmarks are stored, so recall is already in the blurry-but-consistent regime, does a landmark reset ever land on the wrong scaffold address, and if it does, is the damage a small phase kick within one module or a jump to a different combination of modules?
 
 *Code and plots for the checks in Section 6: [Colab notebook](https://colab.research.google.com/drive/1y0-W83M77RnPqn7j9yczSA51TGl7bmoX?usp=sharing).*
+
+
+
+(Since you have come this far, if anything is wrong or unsettling, I'd like to know)
