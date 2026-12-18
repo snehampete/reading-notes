@@ -1217,7 +1217,7 @@ In the companion Google Colab notebook, 2D patterns (reshaped from the sensory v
 Limitations:
 
 - Viewing reconstruction error through a 2D DFT is an independent analytical lens. It doesn't mean Vector-HaSH computes 2D Fourier transforms or acts as a frequency filter.
-- The small synthetic grids or proxy 2D patterns used in Colab are for testing the spectral question cleanly, and shouldn't be confused with full-scale results on the paper's `bw-mini-imagenet` dataset.
+- The small synthetic grids or proxy 2D patterns used in Colab are for testing the spectral question cleanly, and shouldn't be confused with full-scale results on the paper's  dataset.
 
 
 
