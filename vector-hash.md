@@ -970,6 +970,10 @@ The implementation lives in the companion Google Colab notebook using `np.roll` 
 - This is a 1D discrete Fourier identity, not a model of Vector-HaSH's grid-cell lattice or hippocampal dynamics.
 - Plotting refinements (clearly distinguishing magnitude curves, plotting wrapped phase difference rather than raw angles alone, and using a log scale for numerical error) belong to the Colab notebook verification; any final plot observations should only be recorded once rerun and checked.
 
+  #### 7.1.6 Observed results
+ 
+For $$x = [1, 2, 3, 4, 5, 2, 0, 1]$$ with $$N = 8$$ and shift $$m = 2$$, the largest difference between the direct and the predicted DFT, $$\max_k |Y_{\mathrm{direct}}[k] - Y_{\mathrm{predicted}}[k]|$$, is about $$3.20 \times 10^{-15}$$. This is floating-point precision, so the shift identity holds. The magnitude spectra overlap in every bin. The raw wrapped phase difference jumps at $$k = 2$$ and $$k = 6$$, but those are exactly the bins where the predicted phase factor equals $$-1$$, which puts the true difference on the $$\pm\pi$$ wrap boundary, and rounding error decides which side it lands on. The jumps come from phase wrapping and not from any failure of the shift theorem.
+
 Next, we move to **Investigation 2** to examine how combining periodic modules behaves under modular arithmetic and the Chinese remainder theorem, a step closer to why multi-module periods matter for state-space size.
 
 ### 7.2 Investigation 2: Modular periodicity and the Chinese remainder theorem
@@ -1077,6 +1081,10 @@ Limitations:
 - This is a one-dimensional modular-arithmetic check. It doesn't reproduce Vector-HaSH's two-dimensional hexagonal lattice or its hippocampal–grid attractor dynamics.
 - The paper uses coprime periods, which maximise the spatial extent that can be coded. The non-coprime case here is a contrast to build intuition and isn't a critique of the paper.
 
+#### 7.2.7 Observed results
+ 
+The simulated unit-step trajectories agree with the modular-arithmetic and generalised CRT predictions. For $$\{3, 4, 5\}$$ the state returns to $$(0, 0, 0)$$ at step 60, and all 60 of the 60 triples are visited. For $$\{4, 6\}$$ it returns to $$(0, 0)$$ at step 12 and visits only 12 of the 24 pairs. Every unreachable pair violates $$a \equiv b \pmod{\gcd(4, 6)}$$, meaning its two residues have opposite parity.
+
 ### 7.3 Investigation 3: Vector-HaSH retrieval and the memory continuum (Figure 3e)
 
 #### 7.3.1 Motivation
@@ -1176,6 +1184,9 @@ To make a comparison with the paper meaningful, the setup for Fig. 3e should mat
 
 These need to be checked against the Supplementary Information or the FieteLab code before any claim of reproducing the figure. A reasonable plan is to debug the equations first on synthetic random patterns in Colab, and only then move to the correlated images, noting explicitly whether the dataset and preprocessing match the paper.
 
+#### 7.3.5 Observed results
+ 
+In the prototype sweep ($$\lambda = \{3, 4, 5\}$$, $$N_g = 50$$, $$N_h = 400$$, $$N_s = 900$$, synthetic correlated patterns), the mean-subtracted cosine similarity is 1.0000 up to $$P = 200$$, dips slightly to 0.9947 at $$P = 400$$, and declines smoothly to 0.5576 at $$P = 1200$$, rather than dropping abruptly to zero. This is a prototype check and not a verified reproduction of Fig. 3e. There is no Hopfield cliff baseline, no `bw-mini-imagenet` data, and $$N_s$$ is 900 where the paper uses 3,600.
 
 ### 7.4 Investigation 4: Does a fuzzy memory act like a low-pass filter? (2D FFT of reconstruction error)
 
@@ -1219,6 +1230,7 @@ Limitations:
 - Viewing reconstruction error through a 2D DFT is an independent analytical lens. It doesn't mean Vector-HaSH computes 2D Fourier transforms or acts as a frequency filter.
 - The small synthetic grids or proxy 2D patterns used in Colab are for testing the spectral question cleanly, and shouldn't be confused with full-scale results on the paper's  dataset.
 
-
-
+#### 7.4.5 Observed results
+ 
+At $$P = 450 > N_h = 250$$ on $$24 \times 24$$ synthetic grids, the normalised radial power of $$e(x, y) = s_{\mathrm{rec}}(x, y) - s_{\mathrm{true}}(x, y)$$ follows the input signal's own radial spectrum, both for unstructured (flat) inputs and for inputs correlated at low spatial frequencies. The apparent low-pass look on correlated inputs therefore reflects where the signal's energy is concentrated and not an independent high-frequency filter.
 
