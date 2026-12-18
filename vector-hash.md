@@ -976,6 +976,8 @@ For $$x = [1, 2, 3, 4, 5, 2, 0, 1]$$ with $$N = 8$$ and shift $$m = 2$$, the lar
 
 Next, we move to **Investigation 2** to examine how combining periodic modules behaves under modular arithmetic and the Chinese remainder theorem, a step closer to why multi-module periods matter for state-space size.
 
+<img width="790" height="440" alt="image" src="https://github.com/user-attachments/assets/b19dafce-1854-4063-83b4-0dc31d117778" />
+
 ### 7.2 Investigation 2: Modular periodicity and the Chinese remainder theorem
 
 #### 7.2.1 Motivation
@@ -1085,6 +1087,9 @@ Limitations:
  
 The simulated unit-step trajectories agree with the modular-arithmetic and generalised CRT predictions. For $$\{3, 4, 5\}$$ the state returns to $$(0, 0, 0)$$ at step 60, and all 60 of the 60 triples are visited. For $$\{4, 6\}$$ it returns to $$(0, 0)$$ at step 12 and visits only 12 of the 24 pairs. Every unreachable pair violates $$a \equiv b \pmod{\gcd(4, 6)}$$, meaning its two residues have opposite parity.
 
+<img width="612" height="370" alt="image" src="https://github.com/user-attachments/assets/4b5de807-a6d7-42c2-95bb-5f8b22a34381" />
+
+
 ### 7.3 Investigation 3: Vector-HaSH retrieval and the memory continuum (Figure 3e)
 
 #### 7.3.1 Motivation
@@ -1188,6 +1193,9 @@ These need to be checked against the Supplementary Information or the FieteLab c
  
 In the prototype sweep ($$\lambda = \{3, 4, 5\}$$, $$N_g = 50$$, $$N_h = 400$$, $$N_s = 900$$, synthetic correlated patterns), the mean-subtracted cosine similarity is 1.0000 up to $$P = 200$$, dips slightly to 0.9947 at $$P = 400$$, and declines smoothly to 0.5576 at $$P = 1200$$, rather than dropping abruptly to zero. This is a prototype check and not a verified reproduction of Fig. 3e. There is no Hopfield cliff baseline, no `bw-mini-imagenet` data, and $$N_s$$ is 900 where the paper uses 3,600.
 
+<img width="693" height="411" alt="image" src="https://github.com/user-attachments/assets/0a3b88b8-5ff1-4d72-ac6f-75633fce0ec2" />
+
+
 ### 7.4 Investigation 4: Does a fuzzy memory act like a low-pass filter? (2D FFT of reconstruction error)
 
 #### 7.4.1 Motivation
@@ -1233,4 +1241,6 @@ Limitations:
 #### 7.4.5 Observed results
  
 At $$P = 450 > N_h = 250$$ on $$24 \times 24$$ synthetic grids, the normalised radial power of $$e(x, y) = s_{\mathrm{rec}}(x, y) - s_{\mathrm{true}}(x, y)$$ follows the input signal's own radial spectrum, both for unstructured (flat) inputs and for inputs correlated at low spatial frequencies. The apparent low-pass look on correlated inputs therefore reflects where the signal's energy is concentrated and not an independent high-frequency filter.
+
+<img width="1027" height="422" alt="image" src="https://github.com/user-attachments/assets/7ef999d9-5e09-4537-9cbc-4b222d5fc4a1" />
 
