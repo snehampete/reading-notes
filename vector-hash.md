@@ -725,7 +725,7 @@ The two architectures differ in what has to be retrieved at each transition. In 
 
 The authors' hypothesis is that sequence capacity depends on how much information has to be retrieved at each transition. They test it by increasing the range of possible velocities, meaning the number of distinct step lengths, so that more information is needed to specify the successor. The fraction of correctly recalled sequence decreases systematically as the range grows, in line with the theoretically expected inverse relationship to the number of bits needed to specify the velocity. So the variable that matters is not the dimensionality of the stored state but the information needed to specify its successor.
 
-### 5.6 What did the authors actually achieve?
+### 5.6 A cool result from this work
 
 For the large-capacity sequence experiment they use:
 
