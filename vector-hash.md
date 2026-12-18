@@ -52,7 +52,7 @@ One would expect that stabilizing about $$K^M$$ attractors requires visiting abo
 
 ## 4. WHERE versus WHAT
 
-This is the real thesis, so here it is in every metaphor I have.
+This is the biggest part of the thesis so here is an analogy.
 
 | | Fixed scaffold | Plastic heteroassociation |
 |---|---|---|
