@@ -127,7 +127,7 @@ At $$P=450>N_h=250$$ on $$24\times24$$ synthetic grids, I took the 2D FFT of the
 
 ## 7. Investigation 5: a bridge to my previous work on stochastic transport
 
-I1 to I4 were me borrowing tools. This one is the question I actually care about: **drift in the dark plus landmark resets looks like diffusion with stochastic resetting.**
+I1 to I4 were me borrowing tools. This one is the question: **drift in the dark plus landmark resets looks like diffusion with stochastic resetting.**
 
 **Model.** Let $$X(t)$$ be the path-integration error (estimated minus true position) in 1D. Velocity noise makes it a Brownian walk with diffusion constant $$D$$, and landmark encounters reset it to zero at Poisson rate $$r$$. The density obeys
 
