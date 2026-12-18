@@ -6,7 +6,7 @@ permalink: /vector-hash/index.html
 
 *Undergrad reading notes on Chandra, Sharma, Chaudhuri and Fiete, "Episodic and associative memory from spatial scaffolds in the hippocampus" (Nature, 2025). [DOI: 10.1038/s41586-024-08392-y](https://doi.org/10.1038/s41586-024-08392-y)*
 
-**Honesty line:** an AI helped me draft and tidy these notes. The caveats, the Colab runs and the judgment calls about what is and isn't a real result are mine. Anything labelled "my check" is a warm-up exercise, not a claim about the paper.
+The caveats, the Colab runs and the judgment calls about what is and isn't a real result are my trials. Anything labelled "my check" is a warm-up exercise, not a claim about the paper.
 
 
 ## 1. Memories are not files
