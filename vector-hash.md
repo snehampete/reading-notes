@@ -1211,19 +1211,15 @@ Degraded or compressed images tend to lose fine edges and high spatial frequenci
 
 #### 7.4.2 2D reconstruction error and spatial frequency spectrum
 
-Suppose a 2D pattern $$s_{\mathrm{true}}(x, y)$$ of size $$N_x \times N_y$$ is stored and retrieved as $$s_{\mathrm{rec}}(x, y)$$. The reconstruction error image is
+Suppose a 2D pattern $s_{\mathrm{true}}(x, y)$ of size $N_x \times N_y$ is stored and retrieved as $s_{\mathrm{rec}}(x, y)$. The reconstruction error image is
 
-$$
-e(x, y) = s_{\mathrm{rec}}(x, y) - s_{\mathrm{true}}(x, y).
-$$
+$$e(x, y) = s_{\mathrm{rec}}(x, y) - s_{\mathrm{true}}(x, y).$$
 
 Its two-dimensional Discrete Fourier Transform is
 
-$$
-E(k_x, k_y) = \sum_{x=0}^{N_x-1} \sum_{y=0}^{N_y-1} e(x, y) e^{-j 2\pi (k_x x / N_x + k_y y / N_y)},
-$$
+$$E(k_x, k_y) = \sum_{x=0}^{N_x-1} \sum_{y=0}^{N_y-1} e(x, y) e^{-j 2\pi (k_x x / N_x + k_y y / N_y)},$$
 
-with power spectrum $$|E(k_x, k_y)|^2$$. Binning the frequencies by radial spatial frequency $$r = \sqrt{k_x^2 + k_y^2}$$ (taking signed frequency indices, so the high-index bins wrap to negative frequencies) shows how error power is distributed from coarse (low $$r$$) to fine (high $$r$$) spatial scales. The radial profile of the error can then be set against the radial profile of the true pattern's own power spectrum. For the paper's images, the sensory vector of length 3,600 reshapes to a $$60 \times 60$$ array.
+with power spectrum $$ \vert E(k_x, k_y) \vert ^2$$. Binning the frequencies by radial spatial frequency $r = \sqrt{k_x^2 + k_y^2}$ (taking signed frequency indices, so the high-index bins wrap to negative frequencies) shows how error power is distributed from coarse (low $$r$$) to fine (high $$r$$) spatial scales. The radial profile of the error can then be set against the radial profile of the true pattern's own power spectrum. For the paper's images, the sensory vector of length 3,600 reshapes to a $60 \times 60$ array.
 
 #### 7.4.3 Research question and predictions
 
