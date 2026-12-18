@@ -151,7 +151,7 @@ So the model says that, for a given noise level, resetting buys a finite error, 
 If the measured variance tracks $2D/r$ when $\sqrt{2D/r}\ll\lambda_{\min}$ and departs from it as that scale approaches $\lambda_{\min}$ or as $q$ grows, the picture works. If it departs earlier, or in a different direction, then the resetting-diffusion analogy is too naive. I have **not run this yet**, so it is a prediction written down in advance.
 
 ---
-
+**Code:** all the Colab runs behind Section 6 live in [this notebook]([https://colab.research.google.com/drive/1y0-W83M77RnPqn7j9yczSA51TGl7bmoX#scrollTo=2ZQX6FkoV5FQ]. This page holds the derivations and interpretation, and the notebook holds the code, outputs and plots.
 ## 8. One question
 
 When more than $N_h$ landmarks are stored, so recall is already in the blurry-but-consistent regime, does a landmark reset ever land on the wrong scaffold address, and if it does, is the damage a small phase kick within one module or a jump to a different combination of modules?
