@@ -125,7 +125,7 @@ If $$H$$ has full column rank, which needs $$P\le N_h$$, then $$P_H=I$$ and ever
 At $$P=450>N_h=250$$ on $$24\times24$$ synthetic grids, I took the 2D FFT of the error $$e=s_{\mathrm{rec}}-s_{\mathrm{true}}$$ and compared radial power. It mostly echoed the input spectrum: flat inputs gave flat-ish error, and low-frequency-heavy inputs gave low-frequency-heavy error. The "low-pass look" on correlated inputs came from where the signal's energy sits, not from a built-in filter. That is what the $$SP_He_\mu$$ formula already suggested, so this was a confirmation, not a discovery.
 
 
-## 7. Investigation 5: the actual bridge to my IMSc work with Arnab Pal
+## 7. Investigation 5: a bridge to my previous work on stochastic resetting
 
 I1 to I4 were me borrowing tools. This one is the question I actually care about: **drift in the dark plus landmark resets looks like diffusion with stochastic resetting.**
 
