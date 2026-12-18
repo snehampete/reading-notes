@@ -974,9 +974,14 @@ The implementation lives in the companion Google Colab notebook using `np.roll` 
  
 For $$x = [1, 2, 3, 4, 5, 2, 0, 1]$$ with $$N = 8$$ and shift $$m = 2$$, the largest difference between the direct and the predicted DFT, $$\max_k |Y_{\mathrm{direct}}[k] - Y_{\mathrm{predicted}}[k]|$$, is about $$3.20 \times 10^{-15}$$. This is floating-point precision, so the shift identity holds. The magnitude spectra overlap in every bin. The raw wrapped phase difference jumps at $$k = 2$$ and $$k = 6$$, but those are exactly the bins where the predicted phase factor equals $$-1$$, which puts the true difference on the $$\pm\pi$$ wrap boundary, and rounding error decides which side it lands on. The jumps come from phase wrapping and not from any failure of the shift theorem.
 
-Next, we move to **Investigation 2** to examine how combining periodic modules behaves under modular arithmetic and the Chinese remainder theorem, a step closer to why multi-module periods matter for state-space size.
+<img width="790" height="440" alt="image" src="https://github.com/user-attachments/assets/25590a2d-4af8-4c2f-a880-f666aa1cc6e9" />
 
 <img width="790" height="440" alt="image" src="https://github.com/user-attachments/assets/b19dafce-1854-4063-83b4-0dc31d117778" />
+
+<img width="790" height="440" alt="image" src="https://github.com/user-attachments/assets/ec0b069a-2476-4452-81fe-dacca165616e" />
+
+
+Next, we move to **Investigation 2** to examine how combining periodic modules behaves under modular arithmetic and the Chinese remainder theorem, a step closer to why multi-module periods matter for state-space size.
 
 ### 7.2 Investigation 2: Modular periodicity and the Chinese remainder theorem
 
