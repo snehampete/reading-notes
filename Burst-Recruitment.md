@@ -1,7 +1,7 @@
 ---
 layout: page
 title: "Burst Recruitment in Diffusive Transport: A Microscopic Construction"
-permalink: /internship-report/index.html
+permalink: /Burst-Recruitment/index.html
 ---
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
