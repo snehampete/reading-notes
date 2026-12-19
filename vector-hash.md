@@ -10,7 +10,7 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 
 *Undergrad reading notes on Chandra, Sharma, Chaudhuri and Fiete, "Episodic and associative memory from spatial scaffolds in the hippocampus" (Nature, 2025). [DOI: 10.1038/s41586-024-08392-y](https://doi.org/10.1038/s41586-024-08392-y)*
 
-The caveats, the Colab runs and the judgment calls about what is and isn't a real result are my trials. I used an LLM to check the math and tighten wording; the questions and checks are my trials
+The caveats, the Colab runs and the judgment calls about what is and isn't a real result are my trials. I used an LLM to check the math and tighten wording and syntax; the questions and checks are my trials
 
 
 ## 1. Memories are not files
