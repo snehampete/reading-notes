@@ -4,7 +4,7 @@ title: "Electrodynamics: questions that bugged me, and what answered them"
 permalink: /electrodynamics-course-notes/index.html
 ---
 
-*AI was used to tighten the math syntax and writing corrections of these notes.*
+*AI was used to tighten the math syntax and writing corrections of this website.*
 
 
 
