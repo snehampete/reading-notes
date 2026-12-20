@@ -1,7 +1,7 @@
 ---
 layout: page
 title: "How heat flows through a chain of atoms: a first look at NEGF"
-permalink: /negf-thermal-transport/
+permalink: /negf-thermal-transport/index.html
 ---
 <script>
 window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] } };
