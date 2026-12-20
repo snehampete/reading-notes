@@ -19,9 +19,9 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 - but flux through any sphere around the origin is $$4\pi$$, whatever the radius
 - so ALL the divergence sits at the single point $$r=0$$ → delta function:
 
-  $$
-  \nabla\cdot\left(\frac{\hat r}{r^2}\right)=4\pi\delta^3(\vec r)\quad\Rightarrow\quad\nabla\cdot\vec E=\frac{q}{\epsilon_0}\delta^3(\vec r)
-  $$
+$$
+\nabla\cdot\left(\frac{\hat r}{r^2}\right)=4\pi\delta^3(\vec r)\quad\Rightarrow\quad\nabla\cdot\vec E=\frac{q}{\epsilon_0}\delta^3(\vec r)
+$$
 
 - dead end on the way: tried the derivative of $$\hat r$$ with respect to $$r$$ → but $$\hat r$$ doesn't change as r changes, only with angles
 - moral: zero almost everywhere ≠ zero integral if there is a singularity
@@ -39,9 +39,9 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 - linear material: $$\vec P=\epsilon_0\chi_e\vec E$$ → $$\vec D=\epsilon\vec E$$
 - can write $$\nabla\cdot\vec E=\rho_f/\epsilon$$ ONLY if ε is constant. if $$\epsilon=\epsilon(\vec r)$$:
 
-  $$
-  \nabla\cdot\vec E=\frac{\rho_f}{\epsilon}-\frac{\nabla\epsilon\cdot\vec E}{\epsilon}
-  $$
+$$
+\nabla\cdot\vec E=\frac{\rho_f}{\epsilon}-\frac{\nabla\epsilon\cdot\vec E}{\epsilon}
+$$
 
 - ? is D just convenience or does it mean something physical
 - ? how E and D behave across a boundary between two ε
@@ -52,9 +52,9 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 
 - $$\vec E$$ and $$\vec B$$ are real, measurable. $$\vec A$$ and $$V$$ have freedom (gauge):
 
-  $$
-  \vec A'=\vec A+\nabla\lambda,\qquad V'=V-\partial_t\lambda
-  $$
+$$
+\vec A'=\vec A+\nabla\lambda,\qquad V'=V-\partial_t\lambda
+$$
 
 - Coulomb gauge: $$\nabla\cdot\vec A=0$$ → $$\nabla^2V=-\rho/\epsilon_0$$, V reacts INSTANTLY to charge?! looks like faster-than-light. fine because $$\vec A$$ compensates, E and B stay causal
 - Lorenz gauge: $$\nabla\cdot\vec A+\frac{1}{c^2}\partial_tV=0$$
@@ -76,9 +76,9 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 - good conductor: $$k=\kappa=\sqrt{\omega\mu\sigma/2}$$ → B lags E by $$\tan^{-1}(\kappa/k)=45^\circ$$
 - at the surface, with $$\tilde\beta\equiv\frac{\mu_1v_1}{\mu_2\omega}\tilde k_2$$:
 
-  $$
-  \tilde E_{0R}=\frac{1-\tilde\beta}{1+\tilde\beta}\tilde E_{0I},\qquad\tilde E_{0T}=\frac{2}{1+\tilde\beta}\tilde E_{0I}
-  $$
+$$
+\tilde E_{0R}=\frac{1-\tilde\beta}{1+\tilde\beta}\tilde E_{0I},\qquad\tilde E_{0T}=\frac{2}{1+\tilde\beta}\tilde E_{0I}
+$$
 
 - σ → ∞: β̃ → ∞, reflection = 100% with a π phase flip → shiny
 - boundary condition puzzle: why doesn't surface current survive when the Amperian loop shrinks? real conductors carry VOLUME current spread over δ, so $$\vec K_f=0$$. surface current only for ideal conductors
@@ -120,16 +120,16 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 - information travels at c → fields at the observer depend on the source at the retarded time $$t_r=t-R/c$$ (same idea as seeing old starlight)
 - trap: why isn't $$\nabla\rho(\vec r',t_r)=0$$ when the source point $$\vec r'$$ is fixed? the observer position $$\vec r$$ hides inside $$t_r$$ through $$R=|\vec r-\vec r'|$$:
 
-  $$
-  \nabla\rho(\vec r',t_r)=\dot\rho\,\nabla t_r=-\frac{\dot\rho}{c}\hat R
-  $$
+$$
+\nabla\rho(\vec r',t_r)=\dot\rho\,\nabla t_r=-\frac{\dot\rho}{c}\hat R
+$$
 
 - step back from the source → you see it at an earlier time
 - B from A: $$\nabla\times\frac{\vec J}{R}=\nabla\frac1R\times\vec J+\frac1R(\nabla t_r\times\dot{\vec J})$$, with $$\nabla\frac1R=-\frac{\hat R}{R^2}$$, $$\nabla t_r=-\frac{\hat R}{c}$$. swap the cross product order to absorb both minus signs:
 
-  $$
-  \vec B=\frac{\mu_0}{4\pi}\int\left[\frac{\vec J(t_r)}{R^2}+\frac{\dot{\vec J}(t_r)}{cR}\right]\times\hat R\,d\tau'
-  $$
+$$
+\vec B=\frac{\mu_0}{4\pi}\int\left[\frac{\vec J(t_r)}{R^2}+\frac{\dot{\vec J}(t_r)}{cR}\right]\times\hat R\,d\tau'
+$$
 
 - why steady things don't radiate: radiation needs 1/R terms in E and B so energy flux survives at infinity. static charges and steady currents only give 1/R², Poynting ∝ 1/R⁴, flux through a huge sphere → 0
 - ? how a retarded Green's function picks $$t-R/c$$ and throws away the advanced solution (effect before cause)
@@ -146,18 +146,18 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
   - the R in the numerator is the scalar magnitude, not the vector
   - behind: $$\hat R=-\hat x$$ → $$\vec u=-(c+v)\hat x$$ (one minus). $$\vec R\cdot\vec u=R(c+v)$$ (two minuses cancel). one survives:
 
-    $$
-    \vec E=-\frac{q}{4\pi\epsilon_0R^2}\frac{c-v}{c+v}\hat x
-    $$
+$$
+\vec E=-\frac{q}{4\pi\epsilon_0R^2}\frac{c-v}{c+v}\hat x
+$$
 
   - points left, away from +q. Coulomb intuition holds
 - $$\vec u$$ is a geometric vector from the retarded-time condition, not a relative speed of light
 - $$\vec B=\frac1c\hat R\times\vec E$$ looks like a plane wave, but a uniformly moving charge doesn't radiate. also $$\vec B=\frac1{c^2}\vec v\times\vec E$$ → zero on the axis of motion
 - potentials: signals from the back of a moving charge must leave earlier, so it looks stretched by $$(1-\hat R\cdot\vec v/c)^{-1}$$:
 
-  $$
-  V=\frac{qc}{4\pi\epsilon_0(Rc-\vec R\cdot\vec v)},\qquad\vec A=\frac{\vec v}{c^2}V
-  $$
+$$
+V=\frac{qc}{4\pi\epsilon_0(Rc-\vec R\cdot\vec v)},\qquad\vec A=\frac{\vec v}{c^2}V
+$$
 
 
 ## 9. Why do accelerating charges shine, and why do circular colliders burn so much energy?
@@ -165,21 +165,21 @@ window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\
 - Larmor ($$v\ll c$$): $$P=\frac{\mu_0e^2a^2}{6\pi c}$$. constant velocity → no radiation, only acceleration shines
 - test case: electron braking at constant a. stopping time $$T=v_0/a$$. fraction of KE radiated:
 
-  $$
-  \frac{PT}{\tfrac12mv_0^2}=\frac{\mu_0e^2a}{3\pi mcv_0}
-  $$
+$$
+\frac{PT}{\tfrac12mv_0^2}=\frac{\mu_0e^2a}{3\pi mcv_0}
+$$
 
 - electric vs magnetic dipole of similar size ($$d\sim b$$, $$m_0=\pi b^2I_0$$, $$p_0=I_0d/\omega$$):
 
-  $$
-  \frac{\langle P_{\rm mag}\rangle}{\langle P_{\rm elec}\rangle}=\frac{\pi^2b^4\omega^2}{c^2d^2}\sim\pi^2\left(\frac{\omega b}{c}\right)^2\ll1\quad(b\ll\lambda)
-  $$
+$$
+\frac{\langle P_{\rm mag}\rangle}{\langle P_{\rm elec}\rangle}=\frac{\pi^2b^4\omega^2}{c^2d^2}\sim\pi^2\left(\frac{\omega b}{c}\right)^2\ll1\quad(b\ll\lambda)
+$$
 
 - magnetic dipole, all zones: B has ugly 1/r² and 1/r³ near-zone terms, yet ALL of them cancel in the time-averaged Poynting vector:
 
-  $$
-  \langle\vec S\rangle=\frac{E_0^2}{2\mu_0c}\frac{\sin^2\theta}{r^2}\hat r,\qquad\langle P\rangle=\frac{4\pi E_0^2}{3\mu_0c}
-  $$
+$$
+\langle\vec S\rangle=\frac{E_0^2}{2\mu_0c}\frac{\sin^2\theta}{r^2}\hat r,\qquad\langle P\rangle=\frac{4\pi E_0^2}{3\mu_0c}
+$$
 
 - relativistic (Liénard): $$P=\frac{\mu_0q^2\gamma^6}{6\pi c}\left(a^2-\left|\frac{\vec v\times\vec a}{c}\right|^2\right)$$
 - $$\vec v\parallel\vec a$$ → ∝ γ⁶. $$\vec v\perp\vec a$$ → ∝ γ⁴ (same a)
