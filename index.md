@@ -12,4 +12,4 @@ Notes from reading research papers and related books and material, then my own _
   
 - [Burst Recruitment incorporated in diffusive transport](Burst-Recruitment/)
 
-- [Classical Electrodynamics course (some questions worth exploring)](electrodynamics-course-notes/)
+- [Classical Electrodynamics course (some questions explored)](electrodynamics-course-notes/)
