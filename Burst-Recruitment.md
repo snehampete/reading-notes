@@ -205,19 +205,20 @@ Repeating the simulation over many realizations provides a numerical representat
 
 *Figure 1: Sample realization: particle positions at snapshot times $$t=2,5,10,20$$.*
 
-![Figure 2: Position histogram at t = 20.0 (single realization)](/assets/images/burst-fig2.png)
+<img width="647" height="277" alt="image" src="https://github.com/user-attachments/assets/d0aa34fd-70c5-4693-af14-02b81d7c5946" />
 
 *Figure 2: Histogram of particle positions at the final time (single realization).*
 
-![Figure 3: Particle number vs. time](/assets/images/burst-fig3.png)
+<img width="571" height="282" alt="image" src="https://github.com/user-attachments/assets/4fad6280-1c1e-4ec3-a9ac-6326e9669565" />
 
 *Figure 3: Particle number versus time, showing discrete bursts and plateaus between recruitment events.*
 
-![Figure 4: Average density at t = 20.0 over 500 realizations](/assets/images/burst-fig4.png)
+<img width="525" height="267" alt="image" src="https://github.com/user-attachments/assets/b6d1baa1-7db2-4ca4-85fa-567cca593f2e" />
 
 *Figure 4: Average density at the final time, estimated over 500 realizations, approximating $$\mathbb{E}[\rho(x,T)]$$.*
 
-![Figure 5: Equal mean burst size, different burst distributions](/assets/images/burst-fig5.png)
+<img width="1006" height="352" alt="image" src="https://github.com/user-attachments/assets/bafc003c-3dfd-4942-b33d-d2ab01af2609" />
+
 
 *Figure 5: Comparison of two burst-size distributions with equal mean burst size: deterministic $$M=2$$ (Case A) versus random $$q=(0,0.5,0,0.5)$$ (Case B). Sample paths differ even though the mean densities are similar.*
 
