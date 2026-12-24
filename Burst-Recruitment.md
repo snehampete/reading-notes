@@ -203,8 +203,6 @@ Repeating the simulation over many realizations provides a numerical representat
 <img width="560" height="538" alt="image" src="https://github.com/user-attachments/assets/17f2147e-9fe3-4118-8aab-11afd0692472" />
 
 
-![Figure 1: Sample realization, particle positions over time]
-
 *Figure 1: Sample realization: particle positions at snapshot times $$t=2,5,10,20$$.*
 
 ![Figure 2: Position histogram at t = 20.0 (single realization)](/assets/images/burst-fig2.png)
