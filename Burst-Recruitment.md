@@ -200,7 +200,10 @@ Between successive recruitment events, every particle undergoes independent Brow
 
 Repeating the simulation over many realizations provides a numerical representation of the stochastic burst-diffusion process and illustrates how microscopic burst events generate spatial particle distributions over time.
 
-![Figure 1: Sample realization, particle positions over time](/assets/images/burst-fig1.png)
+<img width="560" height="538" alt="image" src="https://github.com/user-attachments/assets/17f2147e-9fe3-4118-8aab-11afd0692472" />
+
+
+![Figure 1: Sample realization, particle positions over time]
 
 *Figure 1: Sample realization: particle positions at snapshot times $$t=2,5,10,20$$.*
 
