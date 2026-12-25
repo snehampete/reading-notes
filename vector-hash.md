@@ -92,7 +92,7 @@ where $$v(t)$$ is a 2D velocity and a small MLP predicts it from the previous hi
 The spatial version of the same story: velocity inputs update grid phases (path integration), noise makes the estimate **drift in the dark**, and a familiar landmark retrieves its hippocampal state and **resets** the error. Walking a new route after sparse exploration works because velocity integration doesn't care which path you took.
 
 
-## 6. My own checks (warm-ups, not results)
+## 6. Some checks (not results)
 
 I had just finished a DSP course and wanted to poke at the model's ingredients. These are exercises. None of them is a Vector-HaSH finding. The code lives in my Colab notebook, not here.
 
@@ -114,9 +114,9 @@ The pairwise coprime periods $$\{3,4,5\}$$ return at step 60 and visit all 60 tr
 
 I implemented the discrete equations with $$\lambda=\{3,4,5\}$$, $$N_g=50$$, $$N_h=400$$, $$N_s=900$$ and synthetic correlated patterns. Mean-subtracted cosine similarity was 1.0000 up to $$P=200$$, 0.9947 at $$P=400$$, and 0.5576 at $$P=1200$$. It is a smooth decline with no cliff.
 
-Honestly, this felt pointless, and here is why. There is no Hopfield or autoencoder baseline, so "no cliff" has nothing to be compared against. I didn't use `bw-mini-imagenet`, and $$N_s=900$$ is not the paper's 3,600. So this is **not** a reproduction of Fig. 3e, and a smooth curve from a model that is *designed* to give a smooth curve proves very little.
+Honestly, this felt pointless, and here is why. There is no Hopfield or autoencoder baseline, so "no cliff" has nothing to be compared against. $$N_s=900$$ is not the paper's 3,600. So this is **not** a reproduction of Fig. 3e, and a smooth curve from a model that is *designed* to give a smooth curve proves very little.
 
-The one thing I'd keep is the projector. With $$P_H=H^+H$$ an orthogonal projector,
+But taking the the projector; With $$P_H=H^+H$$ an orthogonal projector,
 
 $$
 W_{sh}h_\mu=SH^+He_\mu=S P_H e_\mu .
@@ -131,7 +131,7 @@ At $$P=450>N_h=250$$ on $$24\times24$$ synthetic grids, I took the 2D FFT of the
 
 ## 7. Investigation 5: a bridge to my previous work on stochastic transport
 
-I1 to I4 were me borrowing tools. This one is the question: **drift in the dark plus landmark resets looks like diffusion with stochastic resetting.**
+I1 to I4 were borrowing tools. This one is the question: **drift in the dark plus landmark resets looks like diffusion with stochastic resetting.**
 
 **Model.** Let $$X(t)$$ be the path-integration error (estimated minus true position) in 1D. Velocity noise makes it a Brownian walk with diffusion constant $$D$$, and landmark encounters reset it to zero at Poisson rate $$r$$. The density obeys
 
@@ -151,7 +151,7 @@ $$
 \langle X^2\rangle_{\mathrm{st}}=\frac{2D}{r}.
 $$
 
-So the model says that, for a given noise level, resetting buys a finite error, and doubling the landmark rate halves the variance.
+So the model says that for a given noise level, resetting buys a finite error, and doubling the landmark rate halves the variance.
 
 **Prediction that can break.** Treat $$\langle X^2\rangle_{\mathrm{st}}=2D/r$$ as the baseline, then ask where Vector-HaSH should violate it:
 
